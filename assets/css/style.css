@@ -24,21 +24,26 @@ h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 .container { width: min(1100px, 100% - 2rem); margin-inline: auto; }
 .section { padding-block: 2.5rem; }
 
-/* Header */
-.header { position: sticky; top: 0; z-index: 20; background: var(--board); color: #fff; }
+/* Header & Brand Logo */
+.header { position: sticky; top: 0; z-index: 20; background: var(--board); color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
 .header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .6rem; }
-.brand { color: #fff; font-size: 1.3rem; font-weight: 700; text-decoration: none; }
-.nav { display: flex; gap: .25rem; max-width: 100%; overflow-x: auto; }
-.nav a { color: #fff; text-decoration: none; white-space: nowrap; padding: .35rem .75rem; border-radius: 6px; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; color: #fff; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+.brand-logo { width: 38px; height: 38px; object-fit: cover; border-radius: 50%; border: 2px solid var(--marigold); background: #fff; flex-shrink: 0; }
+.nav { display: flex; align-items: center; gap: .25rem; max-width: 100%; overflow-x: auto; padding-bottom: 2px; }
+.nav a { color: #fff; text-decoration: none; white-space: nowrap; padding: .35rem .75rem; border-radius: 6px; font-size: .95rem; }
 .nav a:hover, .nav a.active { background: var(--board-dark); }
+.nav a.nav-login { background: var(--marigold); color: var(--ink); font-weight: 700; }
+.nav a.nav-login:hover { background: #d99700; }
 
 /* Hero: ruled exercise-book page */
 .hero {
-  padding: 3rem 1rem 3rem clamp(2.75rem, 8vw, 6rem);
+  padding: 2.75rem 1rem 2.75rem clamp(2.75rem, 8vw, 6rem);
   background:
     linear-gradient(90deg, transparent clamp(1.75rem, 5vw, 4rem), var(--margin) 0 calc(clamp(1.75rem, 5vw, 4rem) + 2px), transparent 0),
     repeating-linear-gradient(#fff 0 31px, var(--line) 31px 32px);
 }
+.hero-brand-row { display: flex; align-items: center; gap: .85rem; margin-bottom: .75rem; }
+.hero-logo { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; border: 2px solid var(--board); background: #fff; }
 .hero p { max-width: 60ch; margin-block: .75rem 1.25rem; font-size: 1.1rem; }
 
 /* Layout */
@@ -54,20 +59,38 @@ h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 .btn-accent { background: var(--marigold); border-color: var(--marigold); color: var(--ink); }
 .btn-accent:hover { background: #d99700; }
 .btn-outline { background: transparent; color: var(--board); }
-.btn-outline:hover { color: #fff; }
+.btn-outline:hover { background: var(--board); color: #fff; }
 .btn-danger { background: var(--margin); border-color: var(--margin); }
 .btn-danger:hover { background: #b73434; }
 .btn-sm { min-height: 34px; padding: .2rem .7rem; font-size: .9rem; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 
-/* Forms */
+/* Forms & Password Eye Toggle */
 .form { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 .field { display: flex; flex-direction: column; gap: .25rem; font-weight: 500; }
 .full { grid-column: 1 / -1; }
 input, select, textarea { width: 100%; min-height: 44px; padding: .5rem .75rem; font: inherit; color: inherit; background: #fff; border: 1px solid #b9c8cc; border-radius: 8px; }
 textarea { min-height: 96px; resize: vertical; }
 input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: var(--board); }
+
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { padding-right: 2.8rem; }
+.eye-btn {
+  position: absolute;
+  right: .35rem;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.eye-btn:hover { color: var(--ink); background: var(--paper); }
 
 /* Tables */
 .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -91,6 +114,7 @@ tbody tr:hover { background: #f1f7f5; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .footer { background: var(--ink); color: #fff; text-align: center; padding: 1.5rem 1rem; margin-top: 2rem; }
+.footer-logo { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; border: 2px solid var(--marigold); margin: 0 auto .6rem; background: #fff; }
 .footer a { color: var(--marigold); }
 
 @media (max-width: 600px) {
