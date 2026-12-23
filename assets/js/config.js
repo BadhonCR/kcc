@@ -1,11 +1,11 @@
 const CONFIG = Object.freeze({
-  API_URL: 'PASTE_WEB_APP_URL_HERE', // এখানে আপনার Apps Script Web App URL (.../exec) বসান
+  API_URL: 'https://script.google.com/macros/s/AKfycbxZEimVZUlbCIkTinQiv8fvtKfPd98_kFukUHrxmXCLUTPPS_Qk0jpkKQtvF79p_BBx/exec',
   CENTER_NAME: 'কাঞ্চন কোচিং সেন্টার',
   PHONE: '01745-230995',
   ADDRESS: 'সেনপাড়া, রংপুর (সেনপাড়া সরকারি প্রাথমিক বিদ্যালয় সংলগ্ন)'
 });
 
-// সব HTML পেজের সাথে সামঞ্জস্য রাখার জন্য গ্লোবাল রেফারেন্স
+// Global references for compatibility with all pages
 window.CONFIG = CONFIG;
 window.API_URL = CONFIG.API_URL;
 
@@ -19,7 +19,7 @@ async function request_(url, options) {
   return json.data !== undefined ? json.data : json;
 }
 
-// Public read
+// Public read: ping | notices | batches
 const apiGet = action =>
   request_(`${CONFIG.API_URL}?action=${encodeURIComponent(action)}`);
 
