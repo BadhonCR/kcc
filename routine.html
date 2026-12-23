@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ক্লাস রুটিন ২০২৭ | কাঞ্চন কোচিং সেন্টার</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <a class="brand" href="index.html" data-config="CENTER_NAME">কাঞ্চন কোচিং সেন্টার</a>
+      <nav class="nav">
+        <a href="index.html">হোম</a>
+        <a class="active" href="routine.html">রুটিন</a>
+        <a href="results.html">ফলাফল</a>
+        <a href="admission.html">ভর্তি আবেদন</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section container">
+    <h1>ক্লাস রুটিন ২০২৭</h1>
+    <p class="muted">ক্লাস শুরু ৪ জানুয়ারি ২০২৭</p>
+
+    <div class="form section no-print">
+      <label class="field">শ্রেণি
+        <select id="classFilter" disabled>
+          <option value="">সব শ্রেণি</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn btn-outline" id="print" type="button" disabled>প্রিন্ট করুন</button>
+      </div>
+    </div>
+
+    <section id="output" aria-live="polite"><div class="loader"></div></section>
+  </main>
+
+  <footer class="footer">
+    <p><strong data-config="CENTER_NAME"></strong>, <span data-config="ADDRESS"></span></p>
+    <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
+    document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
+
+    const output = document.getElementById('output');
+    const filter = document.getElementById('classFilter');
+    const print = document.getElementById('print');
+    let batches = [];
+
+    const make = (tag, text = '', className = '') =>
+      Object.assign(document.createElement(tag), { textContent: text, className });
+    const row = (cells, tag = 'td') => {
+      const tr = make('tr');
+      tr.append(...cells.map(c => make(tag, c)));
+      return tr;
+    };
+    const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+    function classCard(cls) {
+      const table = make('table');
+      const head = make('thead');
+      const body = make('tbody');
+      head.append(row(['ব্যাচ', 'স্কুল', 'সময়সূচি'], 'th'));
+      body.append(...batches
+        .filter(b => String(b.Class) === cls)
+        .map(b => row([b.Batch_Name, b.School_Name || '—', b.Schedule_Time || '—'])));
+      table.append(head, body);
+
+      const wrap = make('div', '', 'table-wrap');
+      wrap.append(table);
+
+      const section = make('article', '', 'section');
+      section.append(make('h2', `শ্রেণি ${bn(cls)}`), wrap);
+      return section;
+    }
+
+    function render() {
+      const classes = filter.value
+        ? [filter.value]
+        : [...new Set(batches.map(b => String(b.Class)))].sort((a, b) => a - b);
+      output.replaceChildren(...classes.map(classCard));
+    }
+
+    async function load() {
+      try {
+        batches = await apiGet('batches');
+        if (!batches.length) {
+          return output.replaceChildren(make('p', 'রুটিন শীঘ্রই প্রকাশ করা হবে', 'empty'));
+        }
+        const classes = [...new Set(batches.map(b => String(b.Class)))].sort((a, b) => a - b);
+        filter.append(...classes.map(c => new Option(bn(c), c)));
+        filter.disabled = print.disabled = false;
+        render();
+      } catch {
+        output.replaceChildren(make('p', 'রুটিন লোড করা যায়নি। পেজটি আবার লোড করুন।', 'empty'));
+      }
+    }
+
+    filter.addEventListener('change', render);
+    print.addEventListener('click', () => window.print());
+    load();
+  </script>
+</body>
+</html>
