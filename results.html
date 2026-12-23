@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ফলাফল | কাঞ্চন কোচিং সেন্টার</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <header class="header">
@@ -44,7 +44,7 @@
     <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
   </footer>
 
-  <script src="config.js"></script>
+  <script src="assets/js/config.js"></script>
   <script>
     document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
     document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
