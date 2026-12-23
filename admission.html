@@ -1,148 +1,158 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ভর্তি আবেদন ২০২৭ | কাঞ্চন কোচিং সেন্টার</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>দৈনিক হাজিরা | কাঞ্চন কোচিং সেন্টার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
   <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
 </head>
 <body>
-  <header class="header">
-    <div class="container">
+  <header class="navbar">
+    <div class="container nav-wrap">
       <a class="brand" href="index.html"><img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo"><span>কাঞ্চন কোচিং সেন্টার</span></a>
       <nav class="nav" aria-label="মূল মেনু">
         <a href="index.html">হোম</a>
         <a href="routine.html">রুটিন</a>
         <a href="results.html">ফলাফল</a>
-        <a href="admission.html" class="active">ভর্তি আবেদন</a>
+        <a href="admission.html">ভর্তি আবেদন</a>
         <a href="login.html" class="nav-login">লগইন</a>
       </nav>
     </div>
   </header>
 
-  <main class="section container">
-    <h1>ভর্তি আবেদন ২০২৭</h1>
-    <p class="muted">ক্লাস শুরু ৪ জানুয়ারি ২০২৭</p>
+  <main class="container section">
+    <h1>দৈনিক হাজিরা খাতা</h1>
 
-    <div class="card section">
-      <form class="form" id="admissionForm">
-        <label class="field">শিক্ষার্থীর নাম
-          <input name="Student_Name" maxlength="100" placeholder="পূর্ণ নাম লিখুন" autocomplete="off" required>
-        </label>
-        <label class="field">কোর্স
-          <select name="Course_Type" required>
-            <option value="">কোর্স বাছাই করুন</option>
-            <option value="৩য় শ্রেণির ভর্তি প্রস্তুতি" data-key="admission" data-classes="3">৩য় শ্রেণির ভর্তি প্রস্তুতি</option>
-            <option value="বৃত্তি প্রস্তুতি" data-key="scholarship" data-classes="5,8">৫ম ও ৮ম শ্রেণির বৃত্তি প্রস্তুতি</option>
-            <option value="একাডেমিক ব্যাচ" data-key="academic" data-classes="1,2,3,4,5,6,7,8">১ম–৮ম শ্রেণির একাডেমিক ব্যাচ</option>
-          </select>
-        </label>
-        <label class="field">শ্রেণি
-          <select name="Class" required disabled>
-            <option value="">আগে কোর্স বাছাই করুন</option>
-          </select>
-        </label>
-        <label class="field">স্কুলের নাম
-          <input name="School_Name" maxlength="100" placeholder="বর্তমান স্কুলের নাম" required>
-        </label>
-        <label class="field full">অভিভাবকের মোবাইল নম্বর
-          <input name="Guardian_Phone" type="tel" inputmode="tel" maxlength="17" placeholder="01XXXXXXXXX" required>
-        </label>
-        <div class="actions full">
-          <button class="btn btn-accent" type="submit">আবেদন জমা দিন</button>
+    <div class="card">
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="attDate">তারিখ</label>
+          <input type="date" id="attDate" />
         </div>
-      </form>
-
-      <div id="success" class="empty" role="status" hidden>
-        <h2>আবেদন জমা হয়েছে</h2>
-        <p>আপনার আবেদন নম্বর</p>
-        <p><strong id="appId"></strong></p>
-        <p>নম্বরটি লিখে রাখুন।</p>
-        <div class="actions section">
-          <button class="btn" type="button" id="again">আরেকটি আবেদন করুন</button>
-          <a class="btn btn-outline" href="index.html">হোমে যান</a>
+        <div class="form-group">
+          <label for="batchFilter">ব্যাচ নির্বাচন করুন</label>
+          <select id="batchFilter">
+            <option value="">সকল ব্যাচ</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
+          <button class="btn btn-primary" onclick="loadStudents()">তালিকা লোড করুন</button>
+          <button class="btn btn-outline" onclick="markAll('Present')">সবাই P</button>
         </div>
       </div>
     </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>আইডি</th>
+              <th>নাম</th>
+              <th>শ্রেণি</th>
+              <th>ব্যাচ</th>
+              <th>অবস্থা (P / A)</th>
+            </tr>
+          </thead>
+          <tbody id="attBody">
+            <tr><td colspan="5" style="text-align:center;">ব্যাচ সিলেক্ট করে "তালিকা লোড করুন" বাটনে ক্লিক করুন।</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;text-align:right;">
+        <button class="btn btn-primary" id="saveBtn" onclick="saveAttendance()">হাজিরা সংরক্ষণ করুন</button>
+      </div>
+      <p id="statusMsg" class="status-msg"></p>
+    </div>
   </main>
-
-  <footer class="footer">
-    <p><strong data-config="CENTER_NAME"></strong>, <span data-config="ADDRESS"></span></p>
-    <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
-  </footer>
-
-  <div class="toast error" id="toast" role="alert" hidden></div>
 
   <script src="assets/js/config.js"></script>
   <script>
-    document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
-    document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
+    const apiUrl = (window.CONFIG && window.CONFIG.API_URL) || window.API_URL || '';
+    let allStudents = [];
 
-    const form = document.getElementById('admissionForm');
-    const { Course_Type: course, Class: klass } = form.elements;
-    const button = form.querySelector('[type="submit"]');
-    const success = document.getElementById('success');
-    const toast = document.getElementById('toast');
-    const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
-    let timer;
+    document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
 
-    function showError(message) {
-      toast.textContent = message;
-      toast.hidden = false;
-      clearTimeout(timer);
-      timer = setTimeout(() => toast.hidden = true, 5000);
-    }
-
-    function fillClasses() {
-      const list = course.selectedOptions[0].dataset.classes?.split(',') || [];
-      klass.replaceChildren(new Option(list.length ? 'শ্রেণি বাছাই করুন' : 'আগে কোর্স বাছাই করুন', ''),
-        ...list.map(c => new Option(bn(c), c)));
-      klass.disabled = !list.length;
-      if (list.length === 1) klass.value = list[0];
-    }
-
-    course.addEventListener('change', fillClasses);
-
-    const wanted = new URLSearchParams(location.search).get('course');
-    const match = [...course.options].find(o => wanted && o.dataset.key === wanted);
-    if (match) match.selected = true;
-    fillClasses();
-
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const data = Object.fromEntries(new FormData(form));
-      const phone = data.Guardian_Phone
-        .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
-        .replace(/\D/g, '').replace(/^88/, '');
-
-      if (!data.Student_Name.trim() || !data.School_Name.trim()) return showError('নাম ও স্কুলের নাম লিখুন');
-      if (!/^01[3-9]\d{8}$/.test(phone)) return showError('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন');
-
-      button.disabled = true;
-      button.textContent = 'জমা হচ্ছে…';
-      toast.hidden = true;
+    async function init() {
+      if (!apiUrl) return;
       try {
-        const res = await apiPost('apply', { data: { ...data, Guardian_Phone: phone } });
-        document.getElementById('appId').textContent = res.App_ID;
-        form.hidden = true;
-        success.hidden = false;
-      } catch (err) {
-        showError(err instanceof TypeError || err instanceof SyntaxError
-          ? 'সংযোগ করা যায়নি। আবার চেষ্টা করুন অথবা ফোন করুন।'
-          : err.message);
-      } finally {
-        button.disabled = false;
-        button.textContent = 'আবেদন জমা দিন';
+        const res = await fetch(`${apiUrl}?action=getSheet&sheet=Students`);
+        const json = await res.json();
+        allStudents = json.data || [];
+        const batches = [...new Set(allStudents.map(s => s.Batch_Name).filter(Boolean))];
+        const sel = document.getElementById('batchFilter');
+        batches.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.textContent = b;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        console.error(e);
       }
-    });
+    }
 
-    document.getElementById('again').addEventListener('click', () => {
-      form.reset();
-      fillClasses();
-      success.hidden = true;
-      form.hidden = false;
-    });
+    function loadStudents() {
+      const batch = document.getElementById('batchFilter').value;
+      const list = batch ? allStudents.filter(s => s.Batch_Name === batch) : allStudents;
+      const tbody = document.getElementById('attBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((s, i) => `
+        <tr>
+          <td>${s.Student_ID || ''}</td>
+          <td>${s.Name || ''}</td>
+          <td>${s.Class || ''}</td>
+          <td>${s.Batch_Name || ''}</td>
+          <td>
+            <label style="margin-right:10px;">
+              <input type="radio" name="att_${i}" value="Present" data-id="${s.Student_ID}" data-name="${s.Name}" data-batch="${s.Batch_Name}" checked /> উপস্থিত (P)
+            </label>
+            <label>
+              <input type="radio" name="att_${i}" value="Absent" data-id="${s.Student_ID}" data-name="${s.Name}" data-batch="${s.Batch_Name}" /> অনুপস্থিত (A)
+            </label>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function markAll(status) {
+      document.querySelectorAll(`input[type="radio"][value="${status}"]`).forEach(r => r.checked = true);
+    }
+
+    async function saveAttendance() {
+      const date = document.getElementById('attDate').value;
+      const checked = [...document.querySelectorAll('#attBody input[type="radio"]:checked')];
+      if (!checked.length) return alert('প্রথমে শিক্ষার্থীদের তালিকা লোড করুন।');
+
+      const items = checked.map(r => ({
+        Date: date,
+        Batch_Name: r.dataset.batch,
+        Student_ID: r.dataset.id,
+        Name: r.dataset.name,
+        Status: r.value
+      }));
+
+      const msg = document.getElementById('statusMsg');
+      msg.textContent = 'সংরক্ষণ হচ্ছে...';
+      try {
+        await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'addBulk', sheet: 'Attendance', items })
+        });
+        msg.textContent = 'সফলভাবে ' + items.length + ' জন শিক্ষার্থীর হাজিরা সংরক্ষণ করা হয়েছে।';
+      } catch (e) {
+        msg.textContent = 'ত্রুটি: সংরক্ষণ করা যায়নি।';
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>
