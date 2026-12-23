@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বেতন ও ফি কালেকশন | কাঞ্চন কোচিং সেন্টার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    @media print {
+      .navbar, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { box-shadow: none !important; border: 1px solid #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-wrap">
+      <a class="brand" href="admin.html">কাঞ্চন কোচিং সেন্টার</a>
+      <nav class="nav-links">
+        <a href="admin.html">ড্যাশবোর্ড</a>
+        <a href="students.html">শিক্ষার্থী</a>
+        <a href="attendance.html">হাজিরা</a>
+        <a href="fees.html" class="active">বেতন/ফি</a>
+        <a href="marks.html">নম্বর</a>
+        <a href="settings.html">সেটিংস</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1>বেতন ও ফি কালেকশন</h1>
+
+    <div class="card no-print">
+      <h3>নতুন ফি গ্রহণ</h3>
+      <form id="feeForm" class="grid-3">
+        <div class="form-group">
+          <label>রশিদ নং</label>
+          <input type="text" id="receiptNo" required />
+        </div>
+        <div class="form-group">
+          <label>তারিখ</label>
+          <input type="date" id="payDate" required />
+        </div>
+        <div class="form-group">
+          <label>শিক্ষার্থী আইডি</label>
+          <input type="text" id="studentId" placeholder="যেমন: KCC-001" required />
+        </div>
+        <div class="form-group">
+          <label>শিক্ষার্থীর নাম</label>
+          <input type="text" id="studentName" required />
+        </div>
+        <div class="form-group">
+          <label>মাস</label>
+          <select id="feeMonth">
+            <option>জানুয়ারি ২০২৭</option><option>ফেব্রুয়ারি ২০২৭</option>
+            <option>মার্চ ২০২৭</option><option>এপ্রিল ২০২৭</option>
+            <option>মে ২০২৭</option><option>জুন ২০২৭</option>
+            <option>জুলাই ২০২৭</option><option>আগস্ট ২০২৭</option>
+            <option>সেপ্টেম্বর ২০২৭</option><option>অক্টোবর ২০২৭</option>
+            <option>নভেম্বর ২০২৭</option><option>ডিসেম্বর ২০২৭</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ফি-এর ধরন</label>
+          <select id="feeType">
+            <option value="Monthly">মাসিক বেতন</option>
+            <option value="Admission">ভর্তি ফি</option>
+            <option value="Exam">পরীক্ষা/মডেল টেস্ট ফি</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>টাকার পরিমাণ (৳)</label>
+          <input type="number" id="amount" required />
+        </div>
+        <div class="form-group">
+          <label>মন্তব্য</label>
+          <input type="text" id="note" placeholder="ঐচ্ছিক" />
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
+          <button type="submit" class="btn btn-primary">জমা নিন</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">রশিদ প্রিন্ট</button>
+        </div>
+      </form>
+      <p id="feeStatus" class="status-msg"></p>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>সাম্প্রতিক পেমেন্ট তালিকা</h3>
+        <strong>মোট আদায়: ৳ <span id="totalCollected">0</span></strong>
+      </div>
+      <div class="table-responsive" style="margin-top:10px;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>রশিদ</th><th>তারিখ</th><th>আইডি</th><th>নাম</th><th>মাস</th><th>ধরন</th><th>টাকা</th>
+            </tr>
+          </thead>
+          <tbody id="feesBody">
+            <tr><td colspan="7" style="text-align:center;">লোড হচ্ছে...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    const apiUrl = (window.CONFIG && window.CONFIG.API_URL) || window.API_URL || '';
+    document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('receiptNo').value = 'REC-' + Date.now().toString().slice(-6);
+
+    async function loadFees() {
+      if (!apiUrl) return;
+      try {
+        const res = await fetch(`${apiUrl}?action=getSheet&sheet=Fees`);
+        const json = await res.json();
+        const data = json.data || [];
+        let total = 0;
+        const tbody = document.getElementById('feesBody');
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">কোনো পেমেন্ট রেকর্ড নেই।</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.slice().reverse().map(f => {
+          total += Number(f.Amount || 0);
+          return `<tr>
+            <td>${f.Receipt_No || ''}</td>
+            <td>${String(f.Payment_Date || '').split('T')[0]}</td>
+            <td>${f.Student_ID || ''}</td>
+            <td>${f.Name || ''}</td>
+            <td>${f.Month || ''}</td>
+            <td>${f.Fee_Type || ''}</td>
+            <td>৳ ${f.Amount || 0}</td>
+          </tr>`;
+        }).join('');
+        document.getElementById('totalCollected').textContent = total;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.getElementById('feeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = document.getElementById('feeStatus');
+      status.textContent = 'সংরক্ষণ হচ্ছে...';
+      const data = {
+        Receipt_No: document.getElementById('receiptNo').value,
+        Payment_Date: document.getElementById('payDate').value,
+        Student_ID: document.getElementById('studentId').value,
+        Name: document.getElementById('studentName').value,
+        Month: document.getElementById('feeMonth').value,
+        Fee_Type: document.getElementById('feeType').value,
+        Amount: document.getElementById('amount').value,
+        Note: document.getElementById('note').value
+      };
+      try {
+        await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'addRow', sheet: 'Fees', data })
+        });
+        status.textContent = 'সফলভাবে পেমেন্ট জমা হয়েছে!';
+        document.getElementById('receiptNo').value = 'REC-' + Date.now().toString().slice(-6);
+        e.target.reset();
+        document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+        loadFees();
+      } catch (err) {
+        status.textContent = 'ত্রুটি: পেমেন্ট সংরক্ষণ করা যায়নি।';
+      }
+    });
+
+    loadFees();
+  </script>
+</body>
+</html>

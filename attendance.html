@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>দৈনিক হাজিরা | কাঞ্চন কোচিং সেন্টার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-wrap">
+      <a class="brand" href="admin.html">কাঞ্চন কোচিং সেন্টার</a>
+      <nav class="nav-links">
+        <a href="admin.html">ড্যাশবোর্ড</a>
+        <a href="students.html">শিক্ষার্থী</a>
+        <a href="attendance.html" class="active">হাজিরা</a>
+        <a href="fees.html">বেতন/ফি</a>
+        <a href="marks.html">নম্বর</a>
+        <a href="settings.html">সেটিংস</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1>দৈনিক হাজিরা খাতা</h1>
+
+    <div class="card">
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="attDate">তারিখ</label>
+          <input type="date" id="attDate" />
+        </div>
+        <div class="form-group">
+          <label for="batchFilter">ব্যাচ নির্বাচন করুন</label>
+          <select id="batchFilter">
+            <option value="">সকল ব্যাচ</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
+          <button class="btn btn-primary" onclick="loadStudents()">তালিকা লোড করুন</button>
+          <button class="btn btn-outline" onclick="markAll('Present')">সবাই P</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>আইডি</th>
+              <th>নাম</th>
+              <th>শ্রেণি</th>
+              <th>ব্যাচ</th>
+              <th>অবস্থা (P / A)</th>
+            </tr>
+          </thead>
+          <tbody id="attBody">
+            <tr><td colspan="5" style="text-align:center;">ব্যাচ সিলেক্ট করে "তালিকা লোড করুন" বাটনে ক্লিক করুন।</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;text-align:right;">
+        <button class="btn btn-primary" id="saveBtn" onclick="saveAttendance()">হাজিরা সংরক্ষণ করুন</button>
+      </div>
+      <p id="statusMsg" class="status-msg"></p>
+    </div>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    const apiUrl = (window.CONFIG && window.CONFIG.API_URL) || window.API_URL || '';
+    let allStudents = [];
+
+    document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
+
+    async function init() {
+      if (!apiUrl) return;
+      try {
+        const res = await fetch(`${apiUrl}?action=getSheet&sheet=Students`);
+        const json = await res.json();
+        allStudents = json.data || [];
+        const batches = [...new Set(allStudents.map(s => s.Batch_Name).filter(Boolean))];
+        const sel = document.getElementById('batchFilter');
+        batches.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.textContent = b;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadStudents() {
+      const batch = document.getElementById('batchFilter').value;
+      const list = batch ? allStudents.filter(s => s.Batch_Name === batch) : allStudents;
+      const tbody = document.getElementById('attBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((s, i) => `
+        <tr>
+          <td>${s.Student_ID || ''}</td>
+          <td>${s.Name || ''}</td>
+          <td>${s.Class || ''}</td>
+          <td>${s.Batch_Name || ''}</td>
+          <td>
+            <label style="margin-right:10px;">
+              <input type="radio" name="att_${i}" value="Present" data-id="${s.Student_ID}" data-name="${s.Name}" data-batch="${s.Batch_Name}" checked /> উপস্থিত (P)
+            </label>
+            <label>
+              <input type="radio" name="att_${i}" value="Absent" data-id="${s.Student_ID}" data-name="${s.Name}" data-batch="${s.Batch_Name}" /> অনুপস্থিত (A)
+            </label>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function markAll(status) {
+      document.querySelectorAll(`input[type="radio"][value="${status}"]`).forEach(r => r.checked = true);
+    }
+
+    async function saveAttendance() {
+      const date = document.getElementById('attDate').value;
+      const checked = [...document.querySelectorAll('#attBody input[type="radio"]:checked')];
+      if (!checked.length) return alert('প্রথমে শিক্ষার্থীদের তালিকা লোড করুন।');
+
+      const items = checked.map(r => ({
+        Date: date,
+        Batch_Name: r.dataset.batch,
+        Student_ID: r.dataset.id,
+        Name: r.dataset.name,
+        Status: r.value
+      }));
+
+      const msg = document.getElementById('statusMsg');
+      msg.textContent = 'সংরক্ষণ হচ্ছে...';
+      try {
+        await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'addBulk', sheet: 'Attendance', items })
+        });
+        msg.textContent = 'সফলভাবে ' + items.length + ' জন শিক্ষার্থীর হাজিরা সংরক্ষণ করা হয়েছে।';
+      } catch (e) {
+        msg.textContent = 'ত্রুটি: সংরক্ষণ করা যায়নি।';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
