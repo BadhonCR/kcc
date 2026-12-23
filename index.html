@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>কাঞ্চন কোচিং সেন্টার | সেনপাড়া, রংপুর</title>
+  <meta name="description" content="কাঞ্চন কোচিং সেন্টার, সেনপাড়া, রংপুর। ২০২৭ সেশনে ভর্তি চলছে।">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <a class="brand" href="index.html" data-config="CENTER_NAME">কাঞ্চন কোচিং সেন্টার</a>
+      <nav class="nav">
+        <a class="active" href="index.html">হোম</a>
+        <a href="#programs">কোর্সসমূহ</a>
+        <a href="#batches">ব্যাচ</a>
+        <a href="#notices">নোটিশ</a>
+        <a href="admission.html">ভর্তি আবেদন</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>২০২৭ সেশনে ভর্তি চলছে</h1>
+      <p>২০১২ সাল থেকে সেনপাড়া, রংপুরে প্রথম থেকে অষ্টম শ্রেণির শিক্ষার্থীদের পাঠদান। ভর্তি শুরু ১ ডিসেম্বর ২০২৬, ক্লাস শুরু ৪ জানুয়ারি ২০২৭।</p>
+      <div class="actions">
+        <a class="btn btn-accent" href="admission.html">ভর্তির আবেদন করুন</a>
+        <a class="btn btn-outline" data-call>ফোন করুন</a>
+      </div>
+    </section>
+
+    <section class="section container" id="programs">
+      <h2>আমাদের কোর্সসমূহ</h2>
+      <div class="grid">
+        <article class="card highlight">
+          <h3>৩য় শ্রেণির ভর্তি প্রস্তুতি</h3>
+          <p class="muted">ভর্তি পরীক্ষার জন্য বিষয়ভিত্তিক প্রস্তুতি।</p>
+          <a href="admission.html?course=admission">আবেদন করুন</a>
+        </article>
+        <article class="card highlight">
+          <h3>৫ম ও ৮ম শ্রেণির বৃত্তি প্রস্তুতি</h3>
+          <p class="muted">বৃত্তি পরীক্ষার জন্য আলাদা ব্যাচ।</p>
+          <a href="admission.html?course=scholarship">আবেদন করুন</a>
+        </article>
+        <article class="card highlight">
+          <h3>১ম–৮ম শ্রেণির একাডেমিক ব্যাচ</h3>
+          <p class="muted">স্কুলভিত্তিক ব্যাচে নিয়মিত পড়াশোনা।</p>
+          <a href="admission.html?course=academic">আবেদন করুন</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="batches">
+      <h2>ব্যাচ ও সময়সূচি</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>শ্রেণি</th><th>ব্যাচ</th><th>স্কুল</th><th>সময়</th></tr></thead>
+          <tbody id="batchList"><tr><td colspan="4" class="empty">লোড হচ্ছে…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section container" id="notices">
+      <h2>নোটিশ বোর্ড</h2>
+      <div class="grid" id="noticeList"><div class="loader"></div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong data-config="CENTER_NAME"></strong></p>
+    <p data-config="ADDRESS"></p>
+    <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
+    document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
+
+    const make = (tag, text, className = '') =>
+      Object.assign(document.createElement(tag), { textContent: text, className });
+
+    const emptyRow = text => {
+      const tr = document.createElement('tr');
+      const td = make('td', text, 'empty');
+      td.colSpan = 4;
+      tr.append(td);
+      return tr;
+    };
+
+    async function loadBatches() {
+      const body = document.getElementById('batchList');
+      try {
+        const list = await apiGet('batches');
+        if (!list.length) return body.replaceChildren(emptyRow('ব্যাচের সময়সূচি শীঘ্রই জানানো হবে'));
+        list.sort((a, b) => a.Class - b.Class);
+        body.replaceChildren(...list.map(b => {
+          const tr = document.createElement('tr');
+          tr.append(...[b.Class, b.Batch_Name, b.School_Name, b.Schedule_Time].map(v => make('td', v)));
+          return tr;
+        }));
+      } catch {
+        body.replaceChildren(emptyRow('সময়সূচি লোড করা যায়নি। পেজটি আবার লোড করুন।'));
+      }
+    }
+
+    async function loadNotices() {
+      const box = document.getElementById('noticeList');
+      try {
+        const list = await apiGet('notices');
+        if (!list.length) return box.replaceChildren(make('p', 'এখন কোনো নোটিশ নেই', 'empty'));
+        list.sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
+        box.replaceChildren(...list.map(n => {
+          const card = make('article', '', 'card');
+          card.append(make('span', n.Date, 'badge'), make('h3', n.Title), make('p', n.Details));
+          return card;
+        }));
+      } catch {
+        box.replaceChildren(make('p', 'নোটিশ লোড করা যায়নি। পেজটি আবার লোড করুন।', 'empty'));
+      }
+    }
+
+    loadBatches();
+    loadNotices();
+  </script>
+</body>
+</html>
