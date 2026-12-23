@@ -4,45 +4,104 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>অ্যাডমিন | কাঞ্চন কোচিং সেন্টার</title>
+  <title>লগইন | কাঞ্চন কোচিং সেন্টার</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .role-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin-bottom: 1rem; }
+    .role-tab { padding: .6rem .5rem; border: 2px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; text-align: center; }
+    .role-tab.active { background: var(--board); color: #fff; border-color: var(--board); }
+    .role-badge { display: inline-block; padding: .15rem .6rem; border-radius: 99px; background: var(--marigold); color: var(--ink); font-size: .85rem; font-weight: 700; }
+    @media (min-width: 520px) { .role-tabs { grid-template-columns: repeat(4, 1fr); } }
+  </style>
 </head>
 <body>
   <header class="header">
     <div class="container">
       <a class="brand" href="index.html">কাঞ্চন কোচিং সেন্টার</a>
-      <nav class="nav" id="nav" hidden>
-        <a class="active" href="admin.html">ড্যাশবোর্ড</a>
-        <a href="students.html">শিক্ষার্থী</a>
-        <a href="#" id="logout">লগআউট</a>
+      <nav class="nav" id="nav">
+        <a href="index.html">হোম</a>
+        <a href="students.html" class="staff-only" hidden>শিক্ষার্থী</a>
+        <a href="attendance.html" class="staff-only" hidden>হাজিরা</a>
+        <a href="fees.html" class="staff-only" hidden>ফি</a>
+        <a href="marks.html" class="staff-only" hidden>নম্বর</a>
+        <a href="settings.html" class="admin-mod-only" hidden>সেটিংস</a>
+        <a href="#" id="logout" hidden>লগআউট</a>
       </nav>
     </div>
   </header>
 
   <main class="section container">
-    <form class="card form" id="loginForm" style="max-width:380px;margin-inline:auto" hidden>
-      <h2 class="full">অ্যাডমিন লগইন</h2>
-      <label class="field full">পিন
-        <input name="pin" type="password" inputmode="numeric" placeholder="আপনার পিন লিখুন" autocomplete="current-password" required>
-      </label>
-      <div class="actions full"><button class="btn" type="submit">লগইন করুন</button></div>
-      <p class="full" id="loginError" role="alert" style="color:var(--margin)"></p>
-    </form>
+    <!-- লগইন ফর্ম -->
+    <div class="card" id="loginCard" style="max-width:460px;margin-inline:auto">
+      <h2 style="text-align:center;margin-bottom:1rem;">পোর্টাল লগইন</h2>
+      <div class="role-tabs" id="roleTabs">
+        <button type="button" class="role-tab active" data-role="student">শিক্ষার্থী / অভিভাবক</button>
+        <button type="button" class="role-tab" data-role="teacher">শিক্ষক</button>
+        <button type="button" class="role-tab" data-role="moderator">মডারেটর</button>
+        <button type="button" class="role-tab" data-role="admin">অ্যাডমিন</button>
+      </div>
 
+      <form class="form" id="loginForm">
+        <label class="field full" id="userIdLabel">Student ID
+          <input name="userId" id="userIdInput" type="text" placeholder="যেমন: KC27-0001" required>
+        </label>
+        <label class="field full" id="passLabel">ফোন নম্বর (ডিফল্ট পাসওয়ার্ড)
+          <input name="password" id="passInput" type="password" inputmode="text" placeholder="আপনার ফোন নম্বর লিখুন" required>
+        </label>
+        <div class="actions full">
+          <button class="btn full" type="submit" id="loginBtn" style="width:100%">লগইন করুন</button>
+        </div>
+        <p class="full" id="loginError" role="alert" style="color:var(--margin);text-align:center"></p>
+      </form>
+    </div>
+
+    <!-- ড্যাশবোর্ড -->
     <section id="dashboard" hidden>
-      <h1>ড্যাশবোর্ড</h1>
-      <div class="grid section">
-        <div class="card stat">সক্রিয় শিক্ষার্থী<strong id="studentCount">…</strong></div>
-        <div class="card stat">অপেক্ষমাণ আবেদন<strong id="pendingCount">…</strong></div>
-        <div class="card stat">ব্যাচ<strong id="batchCount">…</strong></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:1.25rem;">
+        <h1>স্বাগতম, <span id="userName"></span></h1>
+        <span class="role-badge" id="userRoleBadge"></span>
       </div>
-      <h2>অপেক্ষমাণ ভর্তি আবেদন</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>আবেদন নং</th><th>নাম</th><th>শ্রেণি</th><th>কোর্স</th><th>স্কুল</th><th>মোবাইল</th></tr></thead>
-          <tbody id="pending"></tbody>
-        </table>
+
+      <!-- অ্যাডমিন ও মডারেটর প্যানেল -->
+      <div id="staffDash" hidden>
+        <div class="grid section" style="padding-top:0">
+          <div class="card stat">সক্রিয় শিক্ষার্থী<strong id="studentCount">…</strong></div>
+          <div class="card stat">অপেক্ষমাণ আবেদন<strong id="pendingCount">…</strong></div>
+          <div class="card stat">ব্যাচ<strong id="batchCount">…</strong></div>
+        </div>
+
+        <h2>অপেক্ষমাণ ভর্তি আবেদন</h2>
+        <div class="table-wrap" style="margin-bottom:2rem">
+          <table>
+            <thead><tr><th>আবেদন নং</th><th>নাম</th><th>শ্রেণি</th><th>কোর্স</th><th>স্কুল</th><th>মোবাইল</th></tr></thead>
+            <tbody id="pending"></tbody>
+          </table>
+        </div>
+
+        <!-- শুধুমাত্র অ্যাডমিনের জন্য Audit Log -->
+        <div id="auditSection" hidden>
+          <h2>Audit Log / সাম্প্রতিক পরিবর্তন (শুধুমাত্র অ্যাডমিন)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>সময়</th><th>ইউজার</th><th>ভূমিকা</th><th>অ্যাকশন</th><th>বিস্তারিত</th></tr></thead>
+              <tbody id="auditList"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
+
+      <!-- শিক্ষার্থী ও শিক্ষকের জন্য দ্রুত লিংক -->
+      <div id="portalDash" class="grid" hidden>
+        <a href="results.html" class="card highlight" style="text-decoration:none;color:inherit">
+          <h3>আমার ফলাফল</h3>
+          <p class="muted">পরীক্ষার নম্বর ও ফলাফল দেখুন।</p>
+        </a>
+        <a href="routine.html" class="card highlight" style="text-decoration:none;color:inherit">
+          <h3>ক্লাস রুটিন</h3>
+          <p class="muted">ব্যাচ ও সময়ের তালিকা দেখুন।</p>
+        </a>
+      </div>
+
       <p id="dashError" class="empty" role="alert"></p>
     </section>
   </main>
@@ -50,18 +109,60 @@
   <script src="assets/js/config.js"></script>
   <script>
     const $ = id => document.getElementById(id);
-    const TOKEN = 'kc_token';
-    const form = $('loginForm');
+    const TOKEN_KEY = 'kc_token';
+    const USER_KEY = 'kc_user';
+    let currentRole = 'student';
 
-    function show(loggedIn) {
-      form.hidden = loggedIn;
-      $('dashboard').hidden = $('nav').hidden = !loggedIn;
-    }
+    const roleMeta = {
+      student:   { idLabel: 'Student ID', idPlaceholder: 'যেমন: KC27-0001', passLabel: 'ফোন নম্বর (ডিফল্ট পাসওয়ার্ড)', passPlaceholder: '017XXXXXXXX' },
+      teacher:   { idLabel: 'Teacher ID', idPlaceholder: 'যেমন: TCH-01', passLabel: 'ফোন নম্বর (ডিফল্ট পাসওয়ার্ড)', passPlaceholder: '017XXXXXXXX' },
+      moderator: { idLabel: 'মডারেটর ইউজার আইডি', idPlaceholder: 'moderator', passLabel: 'পাসওয়ার্ড', passPlaceholder: 'মডারেটর পাসওয়ার্ড লিখুন' },
+      admin:     { idLabel: 'অ্যাডমিন ইউজার আইডি', idPlaceholder: 'admin', passLabel: 'পাসওয়ার্ড', passPlaceholder: 'অ্যাডমিন পাসওয়ার্ড লিখুন' }
+    };
 
-    const list = sheet => apiPost('list', { sheet, token: sessionStorage.getItem(TOKEN) });
+    const roleNames = {
+      student: 'শিক্ষার্থী / অভিভাবক',
+      teacher: 'শিক্ষক',
+      moderator: 'মডারেটর',
+      admin: 'অ্যাডমিন'
+    };
 
-    async function loadDashboard() {
-      show(true);
+    document.querySelectorAll('.role-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentRole = tab.dataset.role;
+        const m = roleMeta[currentRole];
+        $('userIdLabel').childNodes[0].textContent = m.idLabel + ' ';
+        $('userIdInput').placeholder = m.idPlaceholder;
+        $('passLabel').childNodes[0].textContent = m.passLabel + ' ';
+        $('passInput').placeholder = m.passPlaceholder;
+        $('loginError').textContent = '';
+      });
+    });
+
+    const list = sheet => apiPost('list', { sheet, token: sessionStorage.getItem(TOKEN_KEY) });
+
+    async function renderDashboard(user) {
+      $('loginCard').hidden = true;
+      $('dashboard').hidden = false;
+      $('logout').hidden = false;
+      $('userName').textContent = user.name || user.id;
+      $('userRoleBadge').textContent = roleNames[user.role] || user.role;
+
+      const isAdmin = user.role === 'admin';
+      const isModOrAdmin = user.role === 'admin' || user.role === 'moderator';
+      const isStaff = isModOrAdmin || user.role === 'teacher';
+
+      document.querySelectorAll('.staff-only').forEach(el => el.hidden = !isStaff);
+      document.querySelectorAll('.admin-mod-only').forEach(el => el.hidden = !isModOrAdmin);
+
+      $('staffDash').hidden = !isModOrAdmin;
+      $('portalDash').hidden = isModOrAdmin;
+      $('auditSection').hidden = !isAdmin;
+
+      if (!isModOrAdmin) return;
+
       $('dashError').textContent = '';
       try {
         const [students, admissions, batches] = await Promise.all(['Students', 'Admissions', 'Batches'].map(list));
@@ -75,43 +176,57 @@
             .forEach(k => tr.insertCell().textContent = a[k]);
           return tr;
         }));
-      } catch (err) {
-        if (err.message === 'অনুমতি নেই') {
-          sessionStorage.removeItem(TOKEN);
-          return show(false);
+
+        if (isAdmin) {
+          const logs = (await list('Audit_Log')).reverse().slice(0, 20);
+          $('auditList').replaceChildren(...logs.map(l => {
+            const tr = document.createElement('tr');
+            ['Timestamp', 'User_ID', 'Role', 'Action', 'Details']
+              .forEach(k => tr.insertCell().textContent = l[k] || '');
+            return tr;
+          }));
         }
-        $('dashError').textContent = 'তথ্য লোড করা যায়নি। পেজটি আবার লোড করুন।';
+      } catch (err) {
+        $('dashError').textContent = err.message || 'তথ্য লোড করা যায়নি।';
       }
     }
 
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const button = form.querySelector('button');
-      button.disabled = true;
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('loginBtn');
+      btn.disabled = true;
       $('loginError').textContent = '';
       try {
-        const { token } = await apiPost('login', { pin: form.elements.pin.value.trim() });
-        sessionStorage.setItem(TOKEN, token);
-        form.reset();
-        loadDashboard();
+        const res = await apiPost('login', {
+          role: currentRole,
+          userId: $('userIdInput').value.trim(),
+          password: $('passInput').value.trim()
+        });
+        sessionStorage.setItem(TOKEN_KEY, res.token);
+        sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
+        renderDashboard(res.user);
       } catch (err) {
-        $('loginError').textContent = err instanceof TypeError || err instanceof SyntaxError
-          ? 'সংযোগ করা যায়নি। আবার চেষ্টা করুন।' : err.message;
+        $('loginError').textContent = err.message || 'সংযোগ করা যায়নি।';
       } finally {
-        button.disabled = false;
+        btn.disabled = false;
       }
     });
 
-    $('logout').addEventListener('click', async event => {
-      event.preventDefault();
-      const token = sessionStorage.getItem(TOKEN);
-      sessionStorage.removeItem(TOKEN);
-      show(false);
-      try { await apiPost('logout', { token }); } catch { /* session expires on its own */ }
+    $('logout').addEventListener('click', async e => {
+      e.preventDefault();
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      sessionStorage.clear();
+      $('dashboard').hidden = true;
+      $('logout').hidden = true;
+      $('loginCard').hidden = false;
+      document.querySelectorAll('.staff-only, .admin-mod-only').forEach(el => el.hidden = true);
+      try { await apiPost('logout', { token }); } catch {}
     });
 
-    if (sessionStorage.getItem(TOKEN)) loadDashboard();
-    else show(false);
+    const savedUser = sessionStorage.getItem(USER_KEY);
+    if (sessionStorage.getItem(TOKEN_KEY) && savedUser) {
+      renderDashboard(JSON.parse(savedUser));
+    }
   </script>
 </body>
 </html>
