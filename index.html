@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
   <title>কাঞ্চন কোচিং সেন্টার | সেনপাড়া, রংপুর</title>
   <meta name="description" content="কাঞ্চন কোচিং সেন্টার, সেনপাড়া, রংপুর। ২০২৭ সেশনে ভর্তি চলছে।">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -10,25 +11,35 @@
 <body>
   <header class="header">
     <div class="container">
-      <a class="brand" href="index.html" data-config="CENTER_NAME">কাঞ্চন কোচিং সেন্টার</a>
-      <nav class="nav">
+      <a class="brand" href="index.html">
+        <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo">
+        <span data-config="CENTER_NAME">কাঞ্চন কোচিং সেন্টার</span>
+      </a>
+      <nav class="nav" aria-label="মূল মেনু">
         <a class="active" href="index.html">হোম</a>
         <a href="#programs">কোর্সসমূহ</a>
         <a href="#batches">ব্যাচ</a>
         <a href="#notices">নোটিশ</a>
+        <a href="routine.html">রুটিন</a>
+        <a href="results.html">ফলাফল</a>
         <a href="admission.html">ভর্তি আবেদন</a>
-        <a href="login.html" style="background:var(--marigold);color:var(--ink);font-weight:700;">লগইন</a>
+        <a href="login.html" class="nav-login">লগইন</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <h1>২০২৭ সেশনে ভর্তি চলছে</h1>
+      <div class="hero-brand-row">
+        <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="hero-logo">
+        <div>
+          <h1>২০২৭ সেশনে ভর্তি চলছে</h1>
+        </div>
+      </div>
       <p>২০১২ সাল থেকে সেনপাড়া, রংপুরে প্রথম থেকে অষ্টম শ্রেণির শিক্ষার্থীদের পাঠদান। ভর্তি শুরু ১ ডিসেম্বর ২০২৬, ক্লাস শুরু ৪ জানুয়ারি ২০২৭।</p>
       <div class="actions">
         <a class="btn btn-accent" href="admission.html">ভর্তির আবেদন করুন</a>
-        <a class="btn" href="login.html">পোর্টাল লগইন</a>
+        <a class="btn" href="login.html">লগইন</a>
         <a class="btn btn-outline" data-call>ফোন করুন</a>
       </div>
     </section>
@@ -71,12 +82,13 @@
   </main>
 
   <footer class="footer">
+    <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="footer-logo">
     <p><strong data-config="CENTER_NAME"></strong></p>
     <p data-config="ADDRESS"></p>
     <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
     <p style="margin-top:0.75rem;">
       <a href="https://www.facebook.com/kanchoncoaching" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#1877F2;border-color:#1877F2;color:#fff;">
-        📘 আমাদের অফিসিয়াল ফেসবুক পেজ
+        অফিসিয়াল ফেসবুক পেজ
       </a>
     </p>
   </footer>
