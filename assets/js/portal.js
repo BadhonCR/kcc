@@ -1,0 +1,177 @@
+const $ = s => document.querySelector(s), view = $('#view'), form = $('#login');
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+const MONTHS = 'জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর'.split(' ').map(m => m + ' ২০২৭');
+let D, tab = 'Students';
+
+const call = async (action, body = {}) => {
+  try { return await apiPost(action, { ...body, token: session()?.token }); }
+  catch (e) { if (e.message === 'SESSION') { await logout(); } throw e; }
+};
+const table = (heads, rows) => rows.length
+  ? `<div class="table-wrap"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  : '<p class="empty">এখনো কোনো তথ্য নেই</p>';
+const cols = (list, keys, heads) => table(heads, list.map(x => keys.map(k => esc(x[k]))));
+
+// ফিল্ড: [কী, লেবেল, ধরন বা অপশন]
+const FIELDS = {
+  Students: [['Name', 'নাম'], ['Class', 'শ্রেণি', 'number'], ['Batch_Name', 'ব্যাচ'], ['School_Name', 'স্কুল'], ['Guardian_Phone', 'অভিভাবকের মোবাইল', 'tel'], ['Admission_Date', 'ভর্তির তারিখ', 'date'], ['Monthly_Fee', 'মাসিক বেতন', 'number'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
+  Batches: [['Batch_ID', 'ব্যাচ আইডি'], ['Class', 'শ্রেণি', 'number'], ['Batch_Name', 'ব্যাচের নাম'], ['School_Name', 'স্কুল'], ['Schedule_Time', 'সময়'], ['Teacher_Name', 'শিক্ষক'], ['Default_Fee', 'মাসিক ফি', 'number']],
+  Notices: [['Title', 'শিরোনাম'], ['Date', 'তারিখ', 'date'], ['Details', 'বিস্তারিত'], ['Visible', 'প্রকাশিত', ['Yes', 'No']]],
+  Teachers: [['Teacher_ID', 'শিক্ষক আইডি'], ['Name', 'নাম'], ['Phone', 'মোবাইল', 'tel'], ['Subject', 'বিষয়'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
+  Fees: [['Receipt_No', 'রশিদ নং'], ['Payment_Date', 'তারিখ', 'date'], ['Student_ID', 'শিক্ষার্থী আইডি'], ['Name', 'নাম'], ['Month', 'মাস', MONTHS], ['Fee_Type', 'ধরন', ['মাসিক বেতন', 'ভর্তি ফি', 'পরীক্ষা ফি']], ['Amount', 'টাকা', 'number'], ['Note', 'মন্তব্য']],
+  Expenses: [['Date', 'তারিখ', 'date'], ['Category', 'খাত', ['শিক্ষক বেতন', 'ভাড়া', 'বিল', 'অন্যান্য']], ['Teacher_ID', 'শিক্ষক আইডি (বেতন হলে)'], ['Month', 'মাস', MONTHS], ['Description', 'বিবরণ'], ['Amount', 'টাকা', 'number']]
+};
+const OPTIONAL = ['Note', 'Teacher_ID', 'School_Name', 'Teacher_Name', 'Description'];
+
+function editor(sheet, rec = {}, approve) {
+  const inputs = FIELDS[sheet].map(([k, label, type]) => {
+    const val = rec[k] ?? (type === 'date' ? today() : '');
+    const need = OPTIONAL.includes(k) && !(k === 'Teacher_ID' && sheet === 'Teachers') ? '' : 'required';
+    return `<label class="field">${label}${Array.isArray(type)
+      ? `<select name="${k}">${type.map(o => `<option ${o == val ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+      : `<input name="${k}" type="${type || 'text'}" value="${esc(type === 'date' ? String(val).slice(0, 10) : val)}" ${need}>`}</label>`;
+  }).join('');
+  const f = document.createElement('form');
+  f.className = 'card form';
+  f.innerHTML = `<h2 class="full">${approve ? 'যাচাই করে ভর্তি নিশ্চিত করুন' : rec._row ? 'সংশোধন' : 'নতুন যোগ'}</h2>${inputs}<button class="btn full">${approve ? 'ভর্তি নিশ্চিত করুন' : 'সংরক্ষণ করুন'}</button>`;
+  f.onsubmit = e => { e.preventDefault(); send(f, approve ? 'approve' : 'save', { sheet, row: rec._row, data: Object.fromEntries(new FormData(f)) }); };
+  return f;
+}
+
+async function send(el, action, body) {
+  const b = el.querySelector('button'); b.disabled = true;
+  try { await call(action, body); await load(); alert('সংরক্ষণ হয়েছে'); }
+  catch (e) { alert(e.message); b.disabled = false; }
+}
+
+// তালিকা + সংশোধন ফর্ম
+function crud(sheet, list) {
+  const f = FIELDS[sheet].slice(0, 5);
+  const box = document.createElement('div'); box.className = 'stack';
+  box.append(editor(sheet));
+  box.insertAdjacentHTML('beforeend', table([...f.map(x => x[1]), ''], list.slice().reverse().map(r => [...f.map(x => esc(r[x[0]])), `<button class="btn btn-sm" data-row="${r._row}">সংশোধন</button>`])));
+  box.onclick = e => {
+    const row = e.target.dataset.row; if (!row) return;
+    box.firstChild.replaceWith(editor(sheet, list.find(x => x._row == row)));
+    box.firstChild.scrollIntoView();
+  };
+  return box;
+}
+
+function tabs(names, make) {
+  if (!names[tab]) tab = Object.keys(names)[0];
+  const nav = document.createElement('div'); nav.className = 'tabs';
+  nav.innerHTML = Object.entries(names).map(([k, t]) => `<button class="btn btn-sm ${k === tab ? '' : 'btn-outline'}" data-k="${k}">${t}</button>`).join('');
+  nav.onclick = e => { if (e.target.dataset.k) { tab = e.target.dataset.k; render(); } };
+  view.append(nav, make(tab));
+}
+
+function entry(isExam) {
+  const box = document.createElement('form'); box.className = 'stack';
+  const classes = [...new Set(D.Students.map(s => String(isExam ? s.Class : s.Batch_Name)))].sort();
+  box.innerHTML = `<div class="card form">
+    <label class="field">তারিখ<input type="date" name="date" value="${today()}" required></label>
+    <label class="field">${isExam ? 'শ্রেণি' : 'ব্যাচ'}<select name="group" required><option value="">বাছাই করুন</option>${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
+    ${isExam ? '<label class="field">পরীক্ষার নাম<input name="exam" required></label><label class="field">বিষয়<input name="subject" required></label><label class="field">পূর্ণমান<input name="total" type="number" min="1" value="100" required></label>' : ''}
+    </div><div></div><button class="btn">${isExam ? 'নম্বর সংরক্ষণ' : 'হাজিরা সংরক্ষণ'}</button>`;
+  let list = [];
+  box.elements.group.onchange = () => {
+    list = D.Students.filter(s => String(isExam ? s.Class : s.Batch_Name) === box.elements.group.value && s.Status !== 'Inactive');
+    box.children[1].innerHTML = table(['আইডি', 'নাম', isExam ? 'প্রাপ্ত নম্বর' : 'উপস্থিত'], list.map((s, i) => [esc(s.Student_ID), esc(s.Name), isExam ? `<input type="number" name="m${i}" min="0" step="0.5" style="max-width:7rem">` : `<input type="checkbox" name="m${i}" checked style="width:28px;height:28px">`]));
+  };
+  box.onsubmit = e => {
+    e.preventDefault();
+    const v = box.elements;
+    const items = list.map((s, i) => isExam
+      ? v['m' + i].value !== '' && { Exam_ID: `${v.date.value}-${v.group.value}-${v.exam.value.trim()}`.slice(0, 40), Exam_Date: v.date.value, Exam_Name: v.exam.value.trim(), Class: s.Class, Student_ID: s.Student_ID, Subject: v.subject.value.trim(), Marks_Obtained: Number(v['m' + i].value), Total_Marks: Number(v.total.value) }
+      : { Date: v.date.value, Batch_Name: s.Batch_Name, Student_ID: s.Student_ID, Name: s.Name, Status: v['m' + i].checked ? 'Present' : 'Absent' }).filter(Boolean);
+    if (items.length) send(box, 'bulk', { sheet: isExam ? 'Results' : 'Attendance', items });
+  };
+  return box;
+}
+
+const sum = list => list.reduce((t, x) => t + Number(x.Amount || 0), 0);
+const card = (t, v) => `<div class="card stat">${t}<strong>${esc(v)}</strong></div>`;
+
+const PAGES = {
+  dashboard() {
+    const pending = D.Admissions.filter(a => a.Status === 'Pending');
+    view.innerHTML = `<h1>স্বাগতম, ${esc(D.user.name)}</h1><div class="grid">${card('শিক্ষার্থী', D.Students.filter(s => s.Status !== 'Inactive').length)}${card('শিক্ষক', D.Teachers.length)}${card('ব্যাচ', D.Batches.length)}${card('নতুন আবেদন', pending.length)}${card('আজ উপস্থিত', D.Attendance.filter(a => String(a.Date).startsWith(today()) && a.Status === 'Present').length)}${card('মোট আয় ৳', sum(D.Fees))}${card('মোট ব্যয় ৳', sum(D.Expenses))}${card('স্থিতি ৳', sum(D.Fees) - sum(D.Expenses))}</div>`;
+  },
+  profile() {
+    const m = D.me || {};
+    if (D.user.role === 'teacher') {
+      view.innerHTML = `<div class="card"><h2>${esc(m.Name)}</h2><p>${esc(m.Teacher_ID)}<br>${esc(m.Subject)}<br>${esc(m.Phone)}</p></div><h2>বেতন প্রাপ্তি</h2>${table(['মাস', 'পেয়েছেন'], MONTHS.map(x => [x, D.salary.some(s => s.Month === x && s.Category === 'শিক্ষক বেতন') ? '✅ হ্যাঁ' : 'না']))}`;
+      return;
+    }
+    view.innerHTML = `<div class="card"><h2>${esc(m.Name)}</h2><p>আইডি: ${esc(m.Student_ID)}<br>শ্রেণি: ${esc(m.Class)}<br>ব্যাচ: ${esc(m.Batch_Name)}<br>স্কুল: ${esc(m.School_Name)}<br>মাসিক বেতন: ৳${esc(m.Monthly_Fee)}</p></div>
+      <h2>উপস্থিতি: ${D.Attendance.filter(a => a.Status === 'Present').length} / ${D.Attendance.length} দিন</h2>${table(['তারিখ', 'অবস্থা'], D.Attendance.slice(-30).reverse().map(a => [esc(String(a.Date).slice(0, 10)), a.Status === 'Present' ? 'উপস্থিত' : 'অনুপস্থিত']))}
+      <h2>বেতন ও ফি</h2>${cols(D.Fees, ['Month', 'Fee_Type', 'Amount', 'Receipt_No'], ['মাস', 'ধরন', 'টাকা', 'রশিদ'])}`;
+  },
+  results() { view.innerHTML = '<h1>ফলাফল</h1>' + cols(D.Results.slice().reverse(), ['Exam_Name', 'Subject', 'Marks_Obtained', 'Total_Marks'], ['পরীক্ষা', 'বিষয়', 'প্রাপ্ত', 'পূর্ণমান']); },
+  attendance() { view.innerHTML = '<h1>শিক্ষার্থী হাজিরা</h1>'; view.append(entry(false)); },
+  exam() {
+    view.innerHTML = '<h1>পরীক্ষা ও নম্বর</h1>'; view.append(entry(true));
+    view.insertAdjacentHTML('beforeend', cols(D.Results.slice(-30).reverse(), ['Exam_Name', 'Student_ID', 'Subject', 'Marks_Obtained'], ['পরীক্ষা', 'আইডি', 'বিষয়', 'নম্বর']));
+  },
+  manage() {
+    view.innerHTML = '<h1>ম্যানেজ</h1>';
+    const names = { Students: 'শিক্ষার্থী', Admissions: 'ভর্তি আবেদন', Batches: 'ব্যাচ', Notices: 'নোটিশ', ...(D.Teachers && { Teachers: 'শিক্ষক' }) };
+    tabs(names, k => {
+      if (k !== 'Admissions') return crud(k, D[k]);
+      const box = document.createElement('div'); box.className = 'stack';
+      box.innerHTML = table(['নাম', 'শ্রেণি', 'মোবাইল', ''], D.Admissions.filter(a => a.Status === 'Pending').map(a => [esc(a.Student_Name), esc(a.Class), esc(a.Guardian_Phone), `<button class="btn btn-sm" data-row="${a._row}">যাচাই করুন</button>`]));
+      box.onclick = e => {
+        const a = D.Admissions.find(x => x._row == e.target.dataset.row); if (!a) return;
+        box.replaceChildren(editor('Students', { ...a, _row: a._row, Name: a.Student_Name, Status: 'Active' }, true));
+      };
+      return box;
+    });
+  },
+  money() {
+    view.innerHTML = `<h1>আয় ও ব্যয়</h1><div class="grid">${card('আয় ৳', sum(D.Fees))}${card('ব্যয় ৳', sum(D.Expenses))}</div>`;
+    tabs({ Fees: 'বেতন/ফি গ্রহণ', Expenses: 'ব্যয়' }, k => crud(k, D[k]));
+  },
+  settings() {
+    view.innerHTML = '<h1>সেটিং</h1><h2>শিক্ষকের ম্যানেজ অনুমতি</h2>' + D.Teachers.map(t => `<label class="card" style="display:flex;gap:.75rem;align-items:center"><input type="checkbox" data-row="${t._row}" ${t.Can_Manage === 'Yes' ? 'checked' : ''} style="width:28px;height:28px">${esc(t.Name)}</label>`).join('');
+    view.onchange = async e => {
+      const row = +e.target.dataset.row; if (!row) return;
+      try { await call('save', { sheet: 'Teachers', row, data: { Can_Manage: e.target.checked ? 'Yes' : 'No' } }); await load(); } catch (err) { alert(err.message); }
+    };
+    if (D.user.role !== 'admin') return;
+    const f = document.createElement('form'); f.className = 'card form';
+    f.innerHTML = '<h2 class="full">পাসওয়ার্ড পরিবর্তন</h2><label class="field">কার<select name="Key"><option value="ADMIN_PASS">অ্যাডমিন</option><option value="MOD_PASS">মডারেটর</option></select></label><label class="field">নতুন পাসওয়ার্ড<input name="Value" type="password" minlength="6" required></label><button class="btn full">পরিবর্তন করুন</button>';
+    f.onsubmit = e => { e.preventDefault(); send(f, 'password', { data: Object.fromEntries(new FormData(f)) }); };
+    view.append(f);
+  },
+  audit() { view.innerHTML = '<h1>সাম্প্রতিক পরিবর্তন</h1>' + cols(D.Audit_Log || [], ['Timestamp', 'User_ID', 'Action', 'Details'], ['সময়', 'ইউজার', 'কাজ', 'বিস্তারিত']); }
+};
+
+function render() {
+  const r = D.user.role;
+  const allowed = r === 'student' ? ['profile', 'results'] : r === 'teacher' ? ['profile', 'attendance', 'exam', ...(D.user.canManage ? ['manage'] : [])] : ['dashboard', 'attendance', 'exam', 'manage', 'money', 'settings', ...(r === 'admin' ? ['audit'] : [])];
+  let page = location.hash.slice(1);
+  if (!allowed.includes(page)) { page = allowed[0]; history.replaceState(null, '', '#' + page); }
+  buildNav(); view.onchange = null; PAGES[page]();
+}
+
+async function load() {
+  D = await call('boot');
+  localStorage.setItem('kc', JSON.stringify({ token: session().token, user: D.user }));
+  render();
+}
+const open_ = () => { view.innerHTML = '<div class="loader"></div>'; load().catch(e => view.innerHTML = `<p class="empty">${esc(e.message)}। পাতাটি আবার লোড করুন।</p>`); };
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const b = form.querySelector('button'); b.disabled = true; $('#err').textContent = '';
+  try {
+    const res = await apiPost('login', Object.fromEntries(new FormData(form)));
+    localStorage.setItem('kc', JSON.stringify(res));
+    form.hidden = true; form.reset(); buildNav(); open_();
+  } catch (err) { $('#err').textContent = err.message; }
+  b.disabled = false;
+};
+addEventListener('hashchange', () => D && render());
+if (session()) open_(); else form.hidden = false;
