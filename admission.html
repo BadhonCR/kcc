@@ -7,7 +7,14 @@
   <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
   <title>ভর্তি আবেদন | কাঞ্চন কোচিং সেন্টার</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  </head>
+  <style>
+.stage{position:relative;width:min(300px,100%);aspect-ratio:1}
+.stage canvas{width:100%;height:100%;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:move}
+.stage i{position:absolute;left:22%;right:22%;top:12%;bottom:13%;border:2px dashed var(--marigold);border-radius:50%;pointer-events:none}
+#crop{display:grid;gap:.4rem;max-width:300px}
+.check{display:flex;gap:.5rem;align-items:center}
+</style>
+</head>
 <body>
   <header class="header">
     <div class="container">
@@ -19,22 +26,108 @@
 </div></header>
 <main class="section container">
 <form class="card form" id="f"><h1 class="full">ভর্তি আবেদন ২০২৭</h1>
-<label class="field">শিক্ষার্থীর নাম<input name="Student_Name" required></label>
+<label class="field">শিক্ষার্থীর নাম (বাংলা)<input name="Student_Name" type="text"  required></label>
+<label class="field">শিক্ষার্থীর নাম (ইংরেজি)<input name="Name_English" type="text" pattern="[A-Za-z .'\-]+" title="ইংরেজি অক্ষরে লিখুন" required></label>
+<label class="field">জন্মতারিখ<input name="DOB" type="date"  required></label>
+<label class="field">লিঙ্গ<select name="Gender" required><option value="">বাছাই করুন</option><option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option></select></label>
+<div class="field full">শিক্ষার্থীর ছবি
+<input type="file" id="file" accept="image/*" required>
+<div id="crop" hidden><div class="stage"><canvas id="cv" width="300" height="300"></canvas><i></i></div>
+<label>ছোট–বড় করুন <input type="range" id="zoom" min="-100" max="100" value="0"></label>
+<small class="muted">মাথা ও মুখ ডিম্বাকার দাগের ভেতরে না থাকলে ছবিটি টেনে সরান বা ছোট–বড় করুন।</small></div></div>
 <label class="field">শ্রেণি<select name="Class" required><option value="">বাছাই করুন</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-<label class="field">স্কুল<input name="School_Name" required></label>
+<label class="field">অধ্যয়নরত বিদ্যালয়<input name="School_Name" type="text" list="schools" placeholder="বাছাই করুন বা নিজে লিখুন" autocomplete="off" required></label>
+<datalist id="schools"><option value="আদর্শ উচ্চ বিদ্যালয়, রংপুর"><option value="ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ, রংপুর"><option value="কালেক্টরেট স্কুল অ্যান্ড কলেজ, রংপুর"><option value="কেরামতিয়া উচ্চ বিদ্যালয়, রংপুর"><option value="লায়ন্স স্কুল অ্যান্ড কলেজ, রংপুর"><option value="পুলিশ লাইনস স্কুল অ্যান্ড কলেজ, রংপুর"><option value="রংপুর জিলা স্কুল"><option value="সমাজকল্যাণ বিদ্যাবীথি বালিকা বিদ্যালয় ও কলেজ"><option value="শিশু নিকেতন উচ্চ বিদ্যালয়, রংপুর"></datalist>
 <label class="field">কোর্স<select name="Course_Type"><option value="academic">একাডেমিক ব্যাচ</option><option value="admission">৩য় শ্রেণির ভর্তি প্রস্তুতি</option><option value="scholarship">বৃত্তি প্রস্তুতি</option></select></label>
+<label class="field">পিতার নাম<input name="Father_Name" type="text"  required></label>
+<label class="field">মাতার নাম<input name="Mother_Name" type="text"  required></label>
 <label class="field">অভিভাবকের মোবাইল<input name="Guardian_Phone" type="tel" placeholder="01XXXXXXXXX" required></label>
+<h2 class="full">বর্তমান ঠিকানা</h2>
+<label class="field">গ্রাম/মহল্লা/রোড নম্বর<input name="Present_Village" type="text"  required></label>
+<label class="field">উপজেলা/থানা<input name="Present_Upazila" type="text"  required></label>
+<label class="field">জেলা<input name="Present_District" type="text"  required></label>
+<label class="field">বিভাগ<input name="Present_Division" type="text" list="divisions" required></label>
+<h2 class="full">স্থায়ী ঠিকানা</h2>
+<label class="full check"><input type="checkbox" id="same"> বর্তমান ও স্থায়ী ঠিকানা একই</label>
+<label class="field">গ্রাম/মহল্লা/রোড নম্বর<input name="Permanent_Village" type="text"  required></label>
+<label class="field">উপজেলা/থানা<input name="Permanent_Upazila" type="text"  required></label>
+<label class="field">জেলা<input name="Permanent_District" type="text"  required></label>
+<label class="field">বিভাগ<input name="Permanent_Division" type="text" list="divisions" required></label>
+<datalist id="divisions"><option value="ঢাকা"><option value="চট্টগ্রাম"><option value="রাজশাহী"><option value="খুলনা"><option value="বরিশাল"><option value="সিলেট"><option value="রংপুর"><option value="ময়মনসিংহ"></datalist>
+<label class="field">ধর্ম<select name="Religion" required><option value="">বাছাই করুন</option><option>হিন্দু</option><option>মুসলিম</option><option>বৌদ্ধ</option><option>খ্রিষ্টান</option></select></label>
 <button class="btn full">আবেদন পাঠান</button><p class="full" id="msg" role="status"></p></form>
 </main>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/nav.js"></script>
 <script>
-const f = document.getElementById('f'), msg = document.getElementById('msg');
+const f = document.getElementById('f'), msg = document.getElementById('msg'), $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d'), file = $('file'), zoom = $('zoom'), same = $('same');
 const c = new URLSearchParams(location.search).get('course'); if (c) f.Course_Type.value = c;
+f.DOB.max = new Date().toISOString().slice(0, 10);
+
+// ছবি: মুখ শনাক্ত করে ৩০০×৩০০ কাটা, প্রয়োজনে হাতে ঠিক করা
+let img, view, base, detector;
+const draw = () => {
+  const s = base * 2 ** (-zoom.value / 100);
+  view.s = s;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 300);
+  g.drawImage(img, view.x - s / 2, view.y - s / 2, s, s, 0, 0, 300, 300);
+};
+async function findFace(image) {
+  if (!detector) {
+    const lib = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const v = await import(lib + '/vision_bundle.mjs');
+    detector = await v.FaceDetector.createFromOptions(await v.FilesetResolver.forVisionTasks(lib + '/wasm'),
+      { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' } });
+  }
+  return detector.detect(image).detections.map(d => d.boundingBox).sort((a, b) => b.width - a.width)[0];
+}
+file.onchange = async () => {
+  img = null; $('crop').hidden = true;
+  if (!file.files[0]) return;
+  const image = new Image(); image.src = URL.createObjectURL(file.files[0]);
+  try { await image.decode(); } catch { msg.textContent = 'এই ছবিটি খোলা যাচ্ছে না, JPG বা PNG দিন'; file.value = ''; return; }
+  msg.textContent = 'ছবি প্রস্তুত হচ্ছে…';
+  let box; try { box = await findFace(image); } catch {}
+  URL.revokeObjectURL(image.src);
+  img = image; zoom.value = 0;
+  // মাথা ≈ মুখের বাক্সের ১.৪ গুণ, ফ্রেমের ৭৫% জুড়ে থাকবে
+  base = box ? box.height * 1.4 / .75 : Math.min(img.width, img.height);
+  view = box ? { x: box.originX + box.width / 2, y: box.originY + box.height * .4 } : { x: img.width / 2, y: img.height / 2 };
+  $('crop').hidden = false; draw();
+  msg.textContent = box ? '' : 'মুখ শনাক্ত হয়নি। ছবিটি টেনে ও বড় করে মুখ দাগের ভেতরে আনুন।';
+};
+zoom.oninput = draw;
+cv.onpointerdown = e => cv.setPointerCapture(e.pointerId);
+cv.onpointermove = e => {
+  if (!img || !cv.hasPointerCapture(e.pointerId)) return;
+  const k = view.s / cv.clientWidth; view.x -= e.movementX * k; view.y -= e.movementY * k; draw();
+};
+const photo = () => {
+  let q = .92, url = cv.toDataURL('image/jpeg', q);
+  while (url.length * .75 > 100000 && q > .3) url = cv.toDataURL('image/jpeg', q -= .1);
+  return url;
+};
+
+// একই ঠিকানা
+const parts = ['Village', 'Upazila', 'District', 'Division'];
+const copy = () => parts.forEach(p => {
+  const to = f['Permanent_' + p]; to.readOnly = same.checked;
+  if (same.checked) to.value = f['Present_' + p].value;
+});
+same.onchange = copy;
+f.addEventListener('input', e => { if (same.checked && e.target.name.startsWith('Present_')) copy(); });
+
 f.onsubmit = async e => {
-  e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
-  try { const r = await apiPost('apply', { data: Object.fromEntries(new FormData(f)) }); msg.textContent = 'আবেদন জমা হয়েছে। আবেদন নং: ' + r.App_ID; f.reset(); }
-  catch (err) { msg.textContent = err.message; }
+  e.preventDefault();
+  if (!img) { msg.textContent = 'শিক্ষার্থীর ছবি দিন'; return; }
+  const b = f.querySelector('button'); b.disabled = true; msg.textContent = 'জমা হচ্ছে…';
+  copy();
+  try {
+    const r = await apiPost('apply', { data: { ...Object.fromEntries(new FormData(f)), Photo: photo() } });
+    f.reset(); img = null; $('crop').hidden = true; copy();
+    msg.textContent = `আবেদন জমা হয়েছে। Student ID: ${r.Student_ID} (আবেদন নং: ${r.App_ID})। আইডিটি লিখে রাখুন; ভর্তি নিশ্চিত হলে এটি দিয়ে লগইন করা যাবে।`;
+  } catch (err) { msg.textContent = err.message; }
   b.disabled = false;
 };
 </script>
