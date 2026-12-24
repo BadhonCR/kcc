@@ -2,21 +2,12 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
-  <title>লগইন | কাঞ্চন কোচিং সেন্টার</title>
+  <title>পোর্টাল | কাঞ্চন কোচিং সেন্টার</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <style>
-    .role-tabs { display: grid; grid-template-columns: 1fr; gap: .5rem; margin-bottom: 1.1rem; }
-    .role-tab { padding: .6rem .65rem; border: 2px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; text-align: center; transition: .15s; }
-    .role-tab.active { background: var(--board); color: #fff; border-color: var(--board); }
-    .role-badge { display: inline-block; padding: .2rem .7rem; border-radius: 99px; background: var(--marigold); color: var(--ink); font-size: .85rem; font-weight: 700; }
-    .login-brand { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin-bottom: 1rem; text-align: center; }
-    .login-brand img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 2px solid var(--board); }
-    @media (min-width: 520px) { .role-tabs { grid-template-columns: repeat(3, 1fr); } }
-  </style>
-</head>
+  </head>
 <body>
   <header class="header">
     <div class="container">
@@ -24,251 +15,19 @@
         <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo">
         <span>কাঞ্চন কোচিং সেন্টার</span>
       </a>
-      <nav class="nav" id="nav" aria-label="নেভিগেশন">
-        <a href="index.html">হোম</a>
-        <a href="login.html" class="active" id="navDashLink" hidden>ড্যাশবোর্ড</a>
-        <a href="students.html" class="staff-only" hidden>শিক্ষার্থী</a>
-        <a href="attendance.html" class="staff-only" hidden>হাজিরা</a>
-        <a href="fees.html" class="admin-mod-only" hidden>বেতন/ফি</a>
-        <a href="marks.html" class="staff-only" hidden>নম্বর</a>
-        <a href="settings.html" class="admin-mod-only" hidden>সেটিংস</a>
-        <a href="#" id="logout" hidden>লগআউট</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="section container">
-    <div class="card" id="loginCard" style="max-width:460px;margin-inline:auto">
-      <div class="login-brand">
-        <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো">
-        <h2>পোর্টাল লগইন</h2>
-      </div>
-
-      <div class="role-tabs" id="roleTabs" role="tablist">
-        <button type="button" class="role-tab active" data-role="student" role="tab" aria-selected="true">শিক্ষার্থী ও অভিভাবক</button>
-        <button type="button" class="role-tab" data-role="teacher" role="tab" aria-selected="false">শিক্ষক</button>
-        <button type="button" class="role-tab" data-role="staff" role="tab" aria-selected="false">অ্যাডমিন</button>
-      </div>
-
-      <form class="form" id="loginForm">
-        <label class="field full" id="userIdLabel">Student ID
-          <input name="userId" id="userIdInput" type="text" placeholder="যেমন: KC27-0001" required>
-        </label>
-        <label class="field full" id="passLabel">পাসওয়ার্ড (ডিফল্ট ফোন নম্বর)
-          <span class="password-wrap">
-            <input name="password" id="passInput" type="password" placeholder="ফোন নম্বর বা পাসওয়ার্ড লিখুন" required>
-            <button type="button" class="eye-btn" id="toggleEye" aria-label="পাসওয়ার্ড দেখুন বা লুকান" title="পাসওয়ার্ড দেখুন/লুকান">
-              <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-          </span>
-        </label>
-        <div class="actions full">
-          <button class="btn full" type="submit" id="loginBtn" style="width:100%">লগইন করুন</button>
-        </div>
-        <p class="full" id="loginError" role="alert" style="color:var(--margin);text-align:center"></p>
-      </form>
-    </div>
-
-    <section id="dashboard" hidden>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:1.25rem;">
-        <h1>স্বাগতম, <span id="userName"></span></h1>
-        <span class="role-badge" id="userRoleBadge"></span>
-      </div>
-
-      <div id="staffDash" hidden>
-        <div class="grid section" style="padding-top:0">
-          <div class="card stat">সক্রিয় শিক্ষার্থী<strong id="studentCount">…</strong></div>
-          <div class="card stat">অপেক্ষমাণ আবেদন<strong id="pendingCount">…</strong></div>
-          <div class="card stat">ব্যাচ<strong id="batchCount">…</strong></div>
-        </div>
-
-        <h2>অপেক্ষমাণ ভর্তি আবেদন</h2>
-        <div class="table-wrap" style="margin-bottom:2rem">
-          <table>
-            <thead><tr><th>আবেদন নং</th><th>নাম</th><th>শ্রেণি</th><th>কোর্স</th><th>স্কুল</th><th>মোবাইল</th></tr></thead>
-            <tbody id="pending"></tbody>
-          </table>
-        </div>
-
-        <div id="auditSection" hidden>
-          <h2>Audit Log / সাম্প্রতিক পরিবর্তন</h2>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>সময়</th><th>ইউজার</th><th>ভূমিকা</th><th>অ্যাকশন</th><th>বিস্তারিত</th></tr></thead>
-              <tbody id="auditList"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="portalDash" class="grid" hidden>
-        <a href="results.html" class="card highlight" style="text-decoration:none;color:inherit">
-          <h3>পরীক্ষার ফলাফল</h3>
-          <p class="muted">বিষয়ভিত্তিক প্রাপ্ত নম্বর ও ফলাফল দেখুন।</p>
-        </a>
-        <a href="routine.html" class="card highlight" style="text-decoration:none;color:inherit">
-          <h3>ক্লাস রুটিন</h3>
-          <p class="muted">শ্রেণি ও ব্যাচ অনুযায়ী সময়সূচি দেখুন।</p>
-        </a>
-      </div>
-
-      <p id="dashError" class="empty" role="alert"></p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="footer-logo">
-    <p><strong data-config="CENTER_NAME"></strong></p>
-    <p data-config="ADDRESS"></p>
-    <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
-    <p style="margin-top:0.6rem;">
-      <a href="https://www.facebook.com/kanchoncoaching" target="_blank" rel="noopener noreferrer">অফিসিয়াল ফেসবুক পেজ</a>
-    </p>
-  </footer>
-
-  <script src="assets/js/config.js"></script>
-  <script>
-    document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
-    document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
-
-    const $ = id => document.getElementById(id);
-    const TOKEN_KEY = 'kc_token';
-    const USER_KEY = 'kc_user';
-    let currentRole = 'student';
-
-    // চোখের আইকন টগল
-    $('toggleEye').addEventListener('click', () => {
-      const inp = $('passInput');
-      const isHidden = inp.type === 'password';
-      inp.type = isHidden ? 'text' : 'password';
-      $('eyeIcon').innerHTML = isHidden
-        ? '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
-        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
-    });
-
-    const roleMeta = {
-      student: { idLabel: 'Student ID', idPlaceholder: 'যেমন: KC27-0001', passLabel: 'পাসওয়ার্ড (ডিফল্ট ফোন নম্বর)', passPlaceholder: '017XXXXXXXX' },
-      teacher: { idLabel: 'Teacher ID', idPlaceholder: 'যেমন: TCH-01', passLabel: 'পাসওয়ার্ড (ডিফল্ট ফোন নম্বর)', passPlaceholder: '017XXXXXXXX' },
-      staff:   { idLabel: 'ইউজার আইডি', idPlaceholder: 'আপনার ইউজার আইডি লিখুন', passLabel: 'পাসওয়ার্ড', passPlaceholder: 'আপনার পাসওয়ার্ড লিখুন' }
-    };
-
-    const roleNames = {
-      student: 'শিক্ষার্থী / অভিভাবক',
-      teacher: 'শিক্ষক',
-      moderator: 'মডারেটর',
-      admin: 'অ্যাডমিন'
-    };
-
-    document.querySelectorAll('.role-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.role-tab').forEach(t => {
-          t.classList.remove('active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-        currentRole = tab.dataset.role;
-        const m = roleMeta[currentRole];
-        $('userIdLabel').firstChild.textContent = m.idLabel + ' ';
-        $('userIdInput').placeholder = m.idPlaceholder;
-        $('passLabel').firstChild.textContent = m.passLabel + ' ';
-        $('passInput').placeholder = m.passPlaceholder;
-        $('loginError').textContent = '';
-      });
-    });
-
-    const list = sheet => apiPost('list', { sheet, token: sessionStorage.getItem(TOKEN_KEY) });
-
-    async function renderDashboard(user) {
-      $('loginCard').hidden = true;
-      $('dashboard').hidden = false;
-      $('logout').hidden = false;
-      $('navDashLink').hidden = false;
-      $('userName').textContent = user.name || user.id;
-      $('userRoleBadge').textContent = roleNames[user.role] || user.role;
-
-      const isAdmin = user.role === 'admin';
-      const isModOrAdmin = user.role === 'admin' || user.role === 'moderator';
-      const isStaff = isModOrAdmin || user.role === 'teacher';
-
-      document.querySelectorAll('.staff-only').forEach(el => el.hidden = !isStaff);
-      document.querySelectorAll('.admin-mod-only').forEach(el => el.hidden = !isModOrAdmin);
-
-      $('staffDash').hidden = !isModOrAdmin;
-      $('portalDash').hidden = isModOrAdmin;
-      $('auditSection').hidden = !isAdmin;
-
-      if (!isModOrAdmin) return;
-
-      $('dashError').textContent = '';
-      try {
-        const [students, admissions, batches] = await Promise.all(['Students', 'Admissions', 'Batches'].map(list));
-        const pending = admissions.filter(a => a.Status === 'Pending').reverse();
-        $('studentCount').textContent = students.filter(s => s.Status !== 'Inactive').length.toLocaleString('bn-BD');
-        $('pendingCount').textContent = pending.length.toLocaleString('bn-BD');
-        $('batchCount').textContent = batches.length.toLocaleString('bn-BD');
-        $('pending').replaceChildren(...pending.map(a => {
-          const tr = document.createElement('tr');
-          ['App_ID', 'Student_Name', 'Class', 'Course_Type', 'School_Name', 'Guardian_Phone']
-            .forEach(k => tr.insertCell().textContent = a[k]);
-          return tr;
-        }));
-
-        if (isAdmin) {
-          const logs = (await list('Audit_Log')).reverse().slice(0, 25);
-          $('auditList').replaceChildren(...logs.map(l => {
-            const tr = document.createElement('tr');
-            ['Timestamp', 'User_ID', 'Role', 'Action', 'Details']
-              .forEach(k => tr.insertCell().textContent = l[k] || '');
-            return tr;
-          }));
-        }
-      } catch (err) {
-        $('dashError').textContent = err.message || 'তথ্য লোড করা যায়নি।';
-      }
-    }
-
-    $('loginForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = $('loginBtn');
-      btn.disabled = true;
-      $('loginError').textContent = '';
-      try {
-        const res = await apiPost('login', {
-          role: currentRole,
-          userId: $('userIdInput').value.trim(),
-          password: $('passInput').value.trim()
-        });
-        sessionStorage.setItem(TOKEN_KEY, res.token);
-        sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
-        renderDashboard(res.user);
-      } catch (err) {
-        $('loginError').textContent = err.message || 'সংযোগ করা যায়নি।';
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('logout').addEventListener('click', async e => {
-      e.preventDefault();
-      const token = sessionStorage.getItem(TOKEN_KEY);
-      sessionStorage.clear();
-      $('dashboard').hidden = true;
-      $('logout').hidden = true;
-      $('navDashLink').hidden = true;
-      $('loginCard').hidden = false;
-      document.querySelectorAll('.staff-only, .admin-mod-only').forEach(el => el.hidden = true);
-      try { await apiPost('logout', { token }); } catch {}
-    });
-
-    const savedUser = sessionStorage.getItem(USER_KEY);
-    if (sessionStorage.getItem(TOKEN_KEY) && savedUser) {
-      renderDashboard(JSON.parse(savedUser));
-    }
-  </script>
-  <script src="assets/js/nav.js"></script>
-</body>
-</html>
+      <nav class="nav" aria-label="মেনু"></nav>
+</div></header>
+<main class="section container">
+<form class="card form" id="login" style="max-width:460px;margin-inline:auto" hidden>
+<h2 class="full">পোর্টাল লগইন</h2>
+<label class="field full">আপনি কে?<select name="role"><option value="student">শিক্ষার্থী / অভিভাবক</option><option value="teacher">শিক্ষক</option><option value="staff">অ্যাডমিন / মডারেটর</option></select></label>
+<label class="field full">আইডি<input name="userId" placeholder="যেমন: KC27-0001, TCH-01 বা admin" autocomplete="username" autocapitalize="none" required></label>
+<label class="field full">পাসওয়ার্ড (শিক্ষার্থী ও শিক্ষকের জন্য ফোন নম্বর)<input name="password" type="password" autocomplete="current-password" required></label>
+<label class="full"><input type="checkbox" onchange="this.form.password.type=this.checked?'text':'password'"> পাসওয়ার্ড দেখুন</label>
+<button class="btn full">লগইন করুন</button><p class="full" id="err" role="alert" style="color:var(--margin)"></p></form>
+<div id="view" class="stack"></div>
+</main>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/portal.js"></script>
+</body></html>
