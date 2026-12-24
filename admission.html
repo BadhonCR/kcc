@@ -1,77 +1,186 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex">
-  <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
-  <title>ভর্তি আবেদন | কাঞ্চন কোচিং সেন্টার</title>
-  <link rel="stylesheet" href="assets/css/style.css">
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
+<title>ভর্তি আবেদন | কাঞ্চন কোচিং সেন্টার</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+body{overscroll-behavior-y:contain}
+[hidden]{display:none!important}
+.req::after{content:" *";color:#d00;font-weight:700}
 .stage{position:relative;width:min(300px,100%);aspect-ratio:1}
 .stage canvas{width:100%;height:100%;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:move}
-.stage i{position:absolute;left:22%;right:22%;top:12%;bottom:13%;border:2px dashed var(--marigold);border-radius:50%;pointer-events:none}
-#crop{display:grid;gap:.4rem;max-width:300px}
-.check{display:flex;gap:.5rem;align-items:center}
+.stage i{position:absolute;left:24%;right:24%;top:17%;bottom:18%;border:2px dashed var(--marigold);border-radius:50%;pointer-events:none}
+#preview{width:150px;height:150px;border-radius:8px}
+.check{display:flex;gap:.6rem;align-items:flex-start}
+.check input{width:22px;height:22px;flex-shrink:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:1rem}
+#wrap{overflow:hidden}
+.sheet{width:718px;background:#fff;color:#16263d;padding:24px;border:3px double #0e5a4a;font-size:14px;line-height:1.5;margin:auto}
+.sheet header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #f2a900;padding-bottom:10px}
+.sheet header img{width:64px;height:64px;border-radius:50%}
+.sheet header div{flex:1;text-align:center}
+.sheet header h2{margin:0;font-size:26px;color:#0e5a4a}
+.sheet header p{margin:0}
+.sheet .top{display:flex;justify-content:space-between;gap:16px;margin:12px 0}
+.sheet .top img,.sheet .nophoto{width:118px;height:118px;border:1px solid #0e5a4a}
+.sheet h3{background:#0e5a4a;color:#fff;font-size:15px;margin:10px 0 0;padding:3px 10px}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet td{border:1px solid #d8e2e4;padding:4px 8px;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.sheet td:first-child{width:32%;background:#f5f8f7;font-weight:600}
+.sheet .sign{display:flex;justify-content:space-between;margin-top:48px}
+.sheet .sign span{border-top:1px solid #16263d;padding:2px 14px}
+@media(max-width:768px){.sheet table,.sheet tbody{display:table;width:100%}.sheet tbody{display:table-row-group}.sheet tr{display:table-row!important;margin:0!important;padding:0!important}.sheet td{display:table-cell!important;text-align:left!important}}
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff;padding:0!important}
+  body>:not(main),main>:not(#view),.actions,#viewmsg{display:none!important}
+  main{padding:0!important;margin:0!important}
+  .sheet{zoom:1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-  <header class="header">
-    <div class="container">
-      <a class="brand" href="index.html">
-        <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo">
-        <span>কাঞ্চন কোচিং সেন্টার</span>
-      </a>
-      <nav class="nav" aria-label="মেনু"></nav>
+<header class="header"><div class="container">
+<a class="brand" href="index.html"><img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo"><span>কাঞ্চন কোচিং সেন্টার</span></a>
+<nav class="nav" aria-label="মেনু"></nav>
 </div></header>
 <main class="section container">
-<form class="card form" id="f"><h1 class="full">ভর্তি আবেদন ২০২৭</h1>
-<label class="field">শিক্ষার্থীর নাম (বাংলা)<input name="Student_Name" type="text"  required></label>
-<label class="field">শিক্ষার্থীর নাম (ইংরেজি)<input name="Name_English" type="text" pattern="[A-Za-z .'\-]+" title="ইংরেজি অক্ষরে লিখুন" required></label>
-<label class="field">জন্মতারিখ<input name="DOB" type="date"  required></label>
-<label class="field">লিঙ্গ<select name="Gender" required><option value="">বাছাই করুন</option><option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option></select></label>
+
+<form class="card form" id="f" autocomplete="off">
+<h1 class="full">ভর্তি আবেদন ২০২৭</h1>
+<p class="full muted"><span class="req"></span> চিহ্নিত ঘরগুলো অবশ্যই পূরণ করতে হবে।</p>
+<label class="field"><span class="req">শিক্ষার্থীর নাম (বাংলা)</span><input name="Student_Name" required></label>
+<label class="field"><span class="req">শিক্ষার্থীর নাম (ইংরেজি)</span><input name="Name_English" required pattern="[A-Za-z .'\-]+" title="ইংরেজি অক্ষরে লিখুন"></label>
+<label class="field">জন্মতারিখ<input name="DOB" type="date"></label>
+<label class="field">লিঙ্গ<select name="Gender"><option value="">বাছাই করুন</option><option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option></select></label>
+<label class="field">ধর্ম<select name="Religion"><option value="">বাছাই করুন</option><option>হিন্দু</option><option>মুসলিম</option><option>বৌদ্ধ</option><option>খ্রিষ্টান</option></select></label>
 <div class="field full">শিক্ষার্থীর ছবি
-<input type="file" id="file" accept="image/*" required>
+<input type="file" id="file" accept="image/*">
+<img id="preview" alt="বাছাই করা ছবি" hidden>
 <div id="crop" hidden><div class="stage"><canvas id="cv" width="300" height="300"></canvas><i></i></div>
 <label>ছোট–বড় করুন <input type="range" id="zoom" min="-100" max="100" value="0"></label>
-<small class="muted">মাথা ও মুখ ডিম্বাকার দাগের ভেতরে না থাকলে ছবিটি টেনে সরান বা ছোট–বড় করুন।</small></div></div>
-<label class="field">শ্রেণি<select name="Class" required><option value="">বাছাই করুন</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-<label class="field">অধ্যয়নরত বিদ্যালয়<input name="School_Name" type="text" list="schools" placeholder="বাছাই করুন বা নিজে লিখুন" autocomplete="off" required></label>
-<datalist id="schools"><option value="আদর্শ উচ্চ বিদ্যালয়, রংপুর"><option value="ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ, রংপুর"><option value="কালেক্টরেট স্কুল অ্যান্ড কলেজ, রংপুর"><option value="কেরামতিয়া উচ্চ বিদ্যালয়, রংপুর"><option value="লায়ন্স স্কুল অ্যান্ড কলেজ, রংপুর"><option value="পুলিশ লাইনস স্কুল অ্যান্ড কলেজ, রংপুর"><option value="রংপুর জিলা স্কুল"><option value="সমাজকল্যাণ বিদ্যাবীথি বালিকা বিদ্যালয় ও কলেজ"><option value="শিশু নিকেতন উচ্চ বিদ্যালয়, রংপুর"></datalist>
-<label class="field">কোর্স<select name="Course_Type"><option value="academic">একাডেমিক ব্যাচ</option><option value="admission">৩য় শ্রেণির ভর্তি প্রস্তুতি</option><option value="scholarship">বৃত্তি প্রস্তুতি</option></select></label>
-<label class="field">পিতার নাম<input name="Father_Name" type="text"  required></label>
-<label class="field">মাতার নাম<input name="Mother_Name" type="text"  required></label>
-<label class="field">অভিভাবকের মোবাইল<input name="Guardian_Phone" type="tel" placeholder="01XXXXXXXXX" required></label>
+<small class="muted">মাথা ও মুখ দাগের ভেতরে না থাকলে ছবিটি টেনে সরান বা ছোট–বড় করুন।</small></div></div>
+<label class="field"><span class="req">শ্রেণি</span><select name="Class" required><option value="">বাছাই করুন</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label class="field"><span class="req">অধ্যয়নরত বিদ্যালয়</span><input name="School_Name" list="schools" placeholder="বাছাই করুন বা নিজে লিখুন" required></label>
+<datalist id="schools"></datalist>
+<label class="field">পিতার নাম<input name="Father_Name"></label>
+<label class="field">মাতার নাম<input name="Mother_Name"></label>
+<label class="field">পিতা-মাতার অবর্তমানে অভিভাবক<input name="Local_Guardian" placeholder="নাম ও সম্পর্ক"></label>
+<label class="field"><span class="req">অভিভাবকের মোবাইল</span><input name="Guardian_Phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required></label>
 <h2 class="full">বর্তমান ঠিকানা</h2>
-<label class="field">গ্রাম/মহল্লা/রোড নম্বর<input name="Present_Village" type="text"  required></label>
-<label class="field">উপজেলা/থানা<input name="Present_Upazila" type="text"  required></label>
-<label class="field">জেলা<input name="Present_District" type="text"  required></label>
-<label class="field">বিভাগ<input name="Present_Division" type="text" list="divisions" required></label>
+<fieldset class="full form" data-p="Present"></fieldset>
 <h2 class="full">স্থায়ী ঠিকানা</h2>
-<label class="full check"><input type="checkbox" id="same"> বর্তমান ও স্থায়ী ঠিকানা একই</label>
-<label class="field">গ্রাম/মহল্লা/রোড নম্বর<input name="Permanent_Village" type="text"  required></label>
-<label class="field">উপজেলা/থানা<input name="Permanent_Upazila" type="text"  required></label>
-<label class="field">জেলা<input name="Permanent_District" type="text"  required></label>
-<label class="field">বিভাগ<input name="Permanent_Division" type="text" list="divisions" required></label>
-<datalist id="divisions"><option value="ঢাকা"><option value="চট্টগ্রাম"><option value="রাজশাহী"><option value="খুলনা"><option value="বরিশাল"><option value="সিলেট"><option value="রংপুর"><option value="ময়মনসিংহ"></datalist>
-<label class="field">ধর্ম<select name="Religion" required><option value="">বাছাই করুন</option><option>হিন্দু</option><option>মুসলিম</option><option>বৌদ্ধ</option><option>খ্রিষ্টান</option></select></label>
-<button class="btn full">আবেদন পাঠান</button><p class="full" id="msg" role="status"></p></form>
+<label class="full check"><input type="checkbox" name="Same"> বর্তমান ও স্থায়ী ঠিকানা একই</label>
+<fieldset class="full form" data-p="Permanent"></fieldset>
+<h2 class="full">অঙ্গীকারনামা</h2>
+<label class="full check"><input type="checkbox" name="Declaration" required><span class="req" id="pledge">আমি অঙ্গীকার করছি যে, ভর্তি ফর্মে প্রদত্ত সকল তথ্য সঠিক ও সত্য। কোচিং সেন্টারের যাবতীয় নিয়ম-কানুন, শৃঙ্খলা ও নির্দেশনা যথাযথভাবে মেনে চলব। নিয়মিত ক্লাসে উপস্থিত থাকব, নির্ধারিত সময়ে বেতন ও অন্যান্য ফি পরিশোধ করব এবং পড়াশোনার প্রতি যত্নশীল থাকব।</span></label>
+<button class="btn full" id="send">আবেদন জমা দিন</button>
+<p class="full" id="msg" role="alert"></p>
+</form>
+
+<section class="card" id="done" hidden>
+<h1>আবেদন জমা হয়েছে</h1>
+<p id="ids"></p>
+<div class="actions"><button class="btn" id="show">আবেদন দেখুন</button><button class="btn btn-outline" id="fresh">নতুন আবেদন করুন</button></div>
+</section>
+
+<section id="view" hidden>
+<div class="actions"><button class="btn" id="edit">সংশোধন করুন</button><button class="btn" id="down">Download (PDF)</button><button class="btn" id="print">প্রিন্ট</button><button class="btn btn-outline" id="back">ফিরে যান</button></div>
+<p id="viewmsg" role="status"></p>
+<div id="wrap"><div class="sheet" id="sheet"></div></div>
+</section>
 </main>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/nav.js"></script>
 <script>
-const f = document.getElementById('f'), msg = document.getElementById('msg'), $ = id => document.getElementById(id);
-const cv = $('cv'), g = cv.getContext('2d'), file = $('file'), zoom = $('zoom'), same = $('same');
-const c = new URLSearchParams(location.search).get('course'); if (c) f.Course_Type.value = c;
-f.DOB.max = new Date().toISOString().slice(0, 10);
+const GEO = {"চট্টগ্রাম":{"কুমিল্লা":["দেবিদ্বার","বরুড়া","ব্রাহ্মণপাড়া","চান্দিনা","চৌদ্দগ্রাম","দাউদকান্দি","হোমনা","লাকসাম","মুরাদনগর","নাঙ্গলকোট","কুমিল্লা আদর্শ সদর","মেঘনা","মনোহরগঞ্জ","সদর দক্ষিণ","তিতাস","বুড়িচং","লালমাই"],"ফেনী":["ছাগলনাইয়া","ফেনী সদর","সোনাগাজী","ফুলগাজী","পরশুরাম","দাগনভূঞা"],"ব্রাহ্মণবাড়িয়া":["ব্রাহ্মণবাড়িয়া সদর","কসবা","নাসিরনগর","সরাইল","আশুগঞ্জ","আখাউড়া","নবীনগর","বাঞ্ছারামপুর","বিজয়নগর"],"রাঙ্গামাটি":["রাঙ্গামাটি সদর","কাপ্তাই","কাউখালী","বাঘাইছড়ি","বরকল","লংগদু","রাজস্থলী","বিলাইছড়ি","জুরাছড়ি","নানিয়ারচর"],"নোয়াখালী":["নোয়াখালী সদর","কোম্পানীগঞ্জ","বেগমগঞ্জ","হাতিয়া","সুবর্ণচর","কবিরহাট","সেনবাগ","চাটখিল","সোনাইমুড়ী"],"চাঁদপুর":["হাইমচর","কচুয়া","শাহরাস্তি","চাঁদপুর সদর","মতলব দক্ষিণ","হাজীগঞ্জ","মতলব উত্তর","ফরিদগঞ্জ"],"লক্ষ্মীপুর":["লক্ষ্মীপুর সদর","কমলনগর","রায়পুর","রামগতি","রামগঞ্জ"],"চট্টগ্রাম":["রাঙ্গুনিয়া","সীতাকুন্ড","মীরসরাই","পটিয়া","সন্দ্বীপ","বাঁশখালী","বোয়ালখালী","আনোয়ারা","চন্দনাইশ","সাতকানিয়া","লোহাগাড়া","হাটহাজারী","ফটিকছড়ি","রাউজান","কর্ণফুলী"],"কক্সবাজার":["কক্সবাজার সদর","চকরিয়া","কুতুবদিয়া","উখিয়া","মহেশখালী","পেকুয়া","রামু","টেকনাফ","ঈদগাঁও"],"খাগড়াছড়ি":["খাগড়াছড়ি সদর","দিঘীনালা","পানছড়ি","লক্ষীছড়ি","মহালছড়ি","মানিকছড়ি","রামগড়","মাটিরাঙ্গা","গুইমারা"],"বান্দরবান":["বান্দরবান সদর","আলীকদম","নাইক্ষ্যংছড়ি","রোয়াংছড়ি","লামা","রুমা","থানচি"]},"রাজশাহী":{"সিরাজগঞ্জ":["বেলকুচি","চৌহালি","কামারখন্দ","কাজীপুর","রায়গঞ্জ","শাহজাদপুর","সিরাজগঞ্জ সদর","তাড়াশ","উল্লাপাড়া"],"পাবনা":["সুজানগর","ঈশ্বরদী","ভাঙ্গুড়া","পাবনা সদর","বেড়া","আটঘরিয়া","চাটমোহর","সাঁথিয়া","ফরিদপুর"],"বগুড়া":["কাহালু","বগুড়া সদর","সারিয়াকান্দি","শাজাহানপুর","দুপচাচিঁয়া","আদমদিঘি","নন্দিগ্রাম","সোনাতলা","ধুনট","গাবতলী","শেরপুর","শিবগঞ্জ"],"রাজশাহী":["পবা","দুর্গাপুর","মোহনপুর","চারঘাট","পুঠিয়া","বাঘা","গোদাগাড়ী","তানোর","বাগমারা"],"নাটোর":["নাটোর সদর","সিংড়া","বড়াইগ্রাম","বাগাতিপাড়া","লালপুর","গুরুদাসপুর","নলডাঙ্গা"],"জয়পুরহাট":["আক্কেলপুর","কালাই","ক্ষেতলাল","পাঁচবিবি","জয়পুরহাট সদর"],"চাঁপাইনবাবগঞ্জ":["চাঁপাইনবাবগঞ্জ সদর","গোমস্তাপুর","নাচোল","ভোলাহাট","শিবগঞ্জ"],"নওগাঁ":["মহাদেবপুর","বদলগাছী","পত্নিতলা","ধামইরহাট","নিয়ামতপুর","মান্দা","আত্রাই","রাণীনগর","নওগাঁ সদর","পোরশা","সাপাহার"]},"খুলনা":{"যশোর":["মণিরামপুর","অভয়নগর","বাঘারপাড়া","চৌগাছা","ঝিকরগাছা","কেশবপুর","যশোর সদর","শার্শা"],"সাতক্ষীরা":["আশাশুনি","দেবহাটা","কলারোয়া","সাতক্ষীরা সদর","শ্যামনগর","তালা","কালিগঞ্জ"],"মেহেরপুর":["মুজিবনগর","মেহেরপুর সদর","গাংনী"],"নড়াইল":["নড়াইল সদর","লোহাগড়া","কালিয়া"],"চুয়াডাঙ্গা":["চুয়াডাঙ্গা সদর","আলমডাঙ্গা","দামুড়হুদা","জীবননগর"],"কুষ্টিয়া":["কুষ্টিয়া সদর","কুমারখালী","খোকসা","মিরপুর","দৌলতপুর","ভেড়ামারা"],"মাগুরা":["শালিখা","শ্রীপুর","মাগুরা সদর","মহম্মদপুর"],"খুলনা":["পাইকগাছা","ফুলতলা","দিঘলিয়া","রূপসা","তেরখাদা","ডুমুরিয়া","বটিয়াঘাটা","দাকোপ","কয়রা"],"বাগেরহাট":["ফকিরহাট","বাগেরহাট সদর","মোল্লাহাট","শরণখোলা","রামপাল","মোড়েলগঞ্জ","কচুয়া","মোংলা","চিতলমারী"],"ঝিনাইদহ":["ঝিনাইদহ সদর","শৈলকুপা","হরিণাকুন্ডু","কালীগঞ্জ","কোটচাঁদপুর","মহেশপুর"]},"বরিশাল":{"ঝালকাঠি":["ঝালকাঠি সদর","কাঠালিয়া","নলছিটি","রাজাপুর"],"পটুয়াখালী":["বাউফল","পটুয়াখালী সদর","দুমকি","দশমিনা","কলাপাড়া","মির্জাগঞ্জ","গলাচিপা","রাঙ্গাবালী"],"পিরোজপুর":["পিরোজপুর সদর","নাজিরপুর","কাউখালী","ইন্দুরকানী","ভান্ডারিয়া","মঠবাড়ীয়া","নেছারাবাদ"],"বরিশাল":["বরিশাল সদর","বাকেরগঞ্জ","বাবুগঞ্জ","উজিরপুর","বানারীপাড়া","গৌরনদী","আগৈলঝাড়া","মেহেন্দিগঞ্জ","মুলাদী","হিজলা"],"ভোলা":["ভোলা সদর","বোরহান উদ্দিন","চরফ্যাশন","দৌলতখান","মনপুরা","তজুমদ্দিন","লালমোহন"],"বরগুনা":["আমতলী","বরগুনা সদর","বেতাগী","বামনা","পাথরঘাটা","তালতলি"]},"সিলেট":{"সিলেট":["বালাগঞ্জ","বিয়ানীবাজার","বিশ্বনাথ","কোম্পানীগঞ্জ","ফেঞ্চুগঞ্জ","গোলাপগঞ্জ","গোয়াইনঘাট","জৈন্তাপুর","কানাইঘাট","সিলেট সদর","জকিগঞ্জ","দক্ষিণ সুরমা","ওসমানী নগর"],"মৌলভীবাজার":["বড়লেখা","কমলগঞ্জ","কুলাউড়া","মৌলভীবাজার সদর","রাজনগর","শ্রীমঙ্গল","জুড়ী"],"হবিগঞ্জ":["নবীগঞ্জ","বাহুবল","আজমিরীগঞ্জ","বানিয়াচং","লাখাই","চুনারুঘাট","হবিগঞ্জ সদর","মাধবপুর","শায়েস্তাগঞ্জ"],"সুনামগঞ্জ":["সুনামগঞ্জ সদর","শান্তিগঞ্জ","বিশ্বম্ভরপুর","ছাতক","জগন্নাথপুর","দোয়ারাবাজার","তাহিরপুর","ধর্মপাশা","জামালগঞ্জ","শাল্লা","দিরাই","মধ্যনগর"]},"ঢাকা":{"নরসিংদী":["বেলাবো","মনোহরদী","নরসিংদী সদর","পলাশ","রায়পুরা","শিবপুর"],"গাজীপুর":["কালীগঞ্জ","কালিয়াকৈর","কাপাসিয়া","গাজীপুর সদর","শ্রীপুর"],"শরীয়তপুর":["শরিয়তপুর সদর","নড়িয়া","জাজিরা","গোসাইরহাট","ভেদরগঞ্জ","ডামুড্যা"],"নারায়ণগঞ্জ":["আড়াইহাজার","বন্দর","নারায়নগঞ্জ সদর","রূপগঞ্জ","সোনারগাঁ"],"টাঙ্গাইল":["বাসাইল","ভুয়াপুর","দেলদুয়ার","ঘাটাইল","গোপালপুর","মধুপুর","মির্জাপুর","নাগরপুর","সখিপুর","টাঙ্গাইল সদর","কালিহাতী","ধনবাড়ী"],"কিশোরগঞ্জ":["ইটনা","কটিয়াদী","ভৈরব","তাড়াইল","হোসেনপুর","পাকুন্দিয়া","কুলিয়ারচর","কিশোরগঞ্জ সদর","করিমগঞ্জ","বাজিতপুর","অষ্টগ্রাম","মিঠামইন","নিকলী"],"মানিকগঞ্জ":["হরিরামপুর","সাটুরিয়া","মানিকগঞ্জ সদর","ঘিওর","শিবালয়","দৌলতপুর","সিংগাইর"],"ঢাকা":["সাভার","ধামরাই","কেরাণীগঞ্জ","নবাবগঞ্জ","দোহার"],"মুন্সিগঞ্জ":["মুন্সিগঞ্জ সদর","শ্রীনগর","সিরাজদিখান","লৌহজং","গজারিয়া","টংগীবাড়ি"],"রাজবাড়ী":["রাজবাড়ী সদর","গোয়ালন্দ","পাংশা","বালিয়াকান্দি","কালুখালী"],"মাদারীপুর":["মাদারীপুর সদর","শিবচর","কালকিনি","রাজৈর","ডাসার"],"গোপালগঞ্জ":["গোপালগঞ্জ সদর","কাশিয়ানী","টুংগীপাড়া","কোটালীপাড়া","মুকসুদপুর"],"ফরিদপুর":["ফরিদপুর সদর","আলফাডাঙ্গা","বোয়ালমারী","সদরপুর","নগরকান্দা","ভাঙ্গা","চরভদ্রাসন","মধুখালী","সালথা"]},"রংপুর":{"পঞ্চগড়":["পঞ্চগড় সদর","দেবীগঞ্জ","বোদা","আটোয়ারী","তেতুলিয়া"],"দিনাজপুর":["নবাবগঞ্জ","বীরগঞ্জ","ঘোড়াঘাট","বিরামপুর","পার্বতীপুর","বোচাগঞ্জ","কাহারোল","ফুলবাড়ী","দিনাজপুর সদর","হাকিমপুর","খানসামা","বিরল","চিরিরবন্দর"],"লালমনিরহাট":["লালমনিরহাট সদর","কালীগঞ্জ","হাতীবান্ধা","পাটগ্রাম","আদিতমারী"],"নীলফামারী":["সৈয়দপুর","ডোমার","ডিমলা","জলঢাকা","কিশোরগঞ্জ","নীলফামারী সদর"],"গাইবান্ধা":["সাদুল্লাপুর","গাইবান্ধা সদর","পলাশবাড়ী","সাঘাটা","গোবিন্দগঞ্জ","সুন্দরগঞ্জ","ফুলছড়ি"],"ঠাকুরগাঁও":["ঠাকুরগাঁও সদর","পীরগঞ্জ","রাণীশংকৈল","হরিপুর","বালিয়াডাঙ্গী","রূহিয়া","ভূল্লী"],"রংপুর":["রংপুর সদর","গংগাচড়া","তারাগঞ্জ","বদরগঞ্জ","মিঠাপুকুর","পীরগঞ্জ","কাউনিয়া","পীরগাছা","কোতোয়ালী থানা (মহানগর)","তাজহাট থানা (মহানগর)","মাহিগঞ্জ থানা (মহানগর)","হারাগাছ থানা (মহানগর)","পরশুরাম থানা (মহানগর)","হাজীরহাট থানা (মহানগর)"],"কুড়িগ্রাম":["কুড়িগ্রাম সদর","নাগেশ্বরী","ভুরুঙ্গামারী","ফুলবাড়ী","রাজারহাট","উলিপুর","চিলমারী","রৌমারী","চর রাজিবপুর"]},"ময়মনসিংহ":{"শেরপুর":["শেরপুর সদর","নালিতাবাড়ী","শ্রীবরদী","নকলা","ঝিনাইগাতী"],"ময়মনসিংহ":["ফুলবাড়ীয়া","ত্রিশাল","ভালুকা","মুক্তাগাছা","ময়মনসিংহ সদর","ধোবাউড়া","ফুলপুর","হালুয়াঘাট","গৌরীপুর","গফরগাঁও","ঈশ্বরগঞ্জ","নান্দাইল","তারাকান্দা"],"জামালপুর":["জামালপুর সদর","মেলান্দহ","ইসলামপুর","দেওয়ানগঞ্জ","সরিষাবাড়ী","মাদারগঞ্জ","বকশীগঞ্জ"],"নেত্রকোণা":["বারহাট্টা","দুর্গাপুর","কেন্দুয়া","আটপাড়া","মদন","খালিয়াজুরী","কলমাকান্দা","মোহনগঞ্জ","পূর্বধলা","নেত্রকোণা সদর"]}};
+const $ = id => document.getElementById(id);
+const f = $('f'), msg = $('msg'), cv = $('cv'), g = cv.getContext('2d'), zoom = $('zoom');
+const DRAFT = 'kcc_draft', LAST = 'kcc_last', OTHER = 'অন্যান্য (নিজে লিখুন)';
+const PARTS = ['Division', 'District', 'Upazila', 'Other', 'Village'];
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const store = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); return true; } catch { return false; } };
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+let photoData = '', photoChanged = false, editing = false, dirty = false, busy = false, token = newToken();
+let last = read(LAST);
 
-// ছবি: মুখ শনাক্ত করে ৩০০×৩০০ কাটা, প্রয়োজনে হাতে ঠিক করা
+$('schools').innerHTML = ['আদর্শ উচ্চ বিদ্যালয়, রংপুর', 'ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ, রংপুর', 'কালেক্টরেট স্কুল অ্যান্ড কলেজ, রংপুর', 'কেরামতিয়া উচ্চ বিদ্যালয়, রংপুর', 'লায়ন্স স্কুল অ্যান্ড কলেজ, রংপুর', 'পুলিশ লাইনস স্কুল অ্যান্ড কলেজ, রংপুর', 'রংপুর জিলা স্কুল', 'সমাজকল্যাণ বিদ্যাবীথি বালিকা বিদ্যালয় ও কলেজ', 'শিশু নিকেতন উচ্চ বিদ্যালয়, রংপুর'].map(s => `<option value="${s}">`).join('');
+f.elements.DOB.max = new Date().toISOString().slice(0, 10);
+
+// ঠিকানা: বিভাগ → জেলা → উপজেলা → গ্রাম
+const el = (p, k) => f.elements[p + '_' + k];
+const fill = (s, list) => s.replaceChildren(new Option('বাছাই করুন', ''), ...list.map(x => new Option(x)));
+document.querySelectorAll('fieldset[data-p]').forEach(box => {
+  const p = box.dataset.p;
+  box.innerHTML = `<label class="field">বিভাগ<select name="${p}_Division"></select></label><label class="field">জেলা<select name="${p}_District"></select></label><label class="field">উপজেলা/থানা<select name="${p}_Upazila"></select></label><label class="field" hidden>উপজেলা/থানার নাম<input name="${p}_Other"></label><label class="field">গ্রাম/মহল্লা/রোড নম্বর<input name="${p}_Village"></label>`;
+});
+function cascade(p, v = {}) {
+  const d = el(p, 'Division'), z = el(p, 'District'), u = el(p, 'Upazila'), o = el(p, 'Other');
+  const div = v.Division ?? d.value, dist = v.District ?? z.value, up = v.Upazila ?? u.value;
+  fill(d, Object.keys(GEO)); d.value = div;
+  fill(z, Object.keys(GEO[div] || {})); z.value = GEO[div]?.[dist] ? dist : '';
+  const list = GEO[div]?.[z.value];
+  fill(u, list ? [...list, OTHER] : []);
+  if (up && list) { const known = list.includes(up); u.value = known ? up : OTHER; if (!known && up !== OTHER) o.value = up; }
+  o.closest('label').hidden = u.value !== OTHER;
+}
+function syncSame() {
+  const on = f.elements.Same.checked;
+  if (on) {
+    cascade('Permanent', Object.fromEntries(['Division', 'District', 'Upazila'].map(k => [k, el('Present', k).value])));
+    ['Other', 'Village'].forEach(k => el('Permanent', k).value = el('Present', k).value);
+  }
+  document.querySelector('[data-p=Permanent]').disabled = on;
+}
+
+const collect = () => {
+  const o = {};
+  [...f.elements].forEach(e => { if (e.name) o[e.name] = e.type === 'checkbox' ? (e.checked ? 'Yes' : '') : e.value.trim(); });
+  return o;
+};
+function load(v) {
+  f.reset();
+  [...f.elements].forEach(e => {
+    if (!e.name || v[e.name] === undefined) return;
+    if (e.type === 'checkbox') e.checked = v[e.name] === 'Yes'; else e.value = v[e.name];
+  });
+  ['Present', 'Permanent'].forEach(p => cascade(p, Object.fromEntries(PARTS.slice(0, 3).map(k => [k, v[p + '_' + k] || '']))));
+  syncSame();
+}
+function setPhoto(url) {
+  photoData = url || ''; img = null; $('crop').hidden = true;
+  $('preview').hidden = !url; if (url) $('preview').src = url;
+}
+// ভুলে রিলোড বা বন্ধ হলেও লেখা থেকে যাবে
+function saveDraft() {
+  dirty = true;
+  if (store(DRAFT, { v: collect(), photo: photoData, photoChanged, editing, token })) dirty = false;
+}
+addEventListener('beforeunload', e => { if (busy || (!f.hidden && (dirty || read(DRAFT)))) { e.preventDefault(); e.returnValue = ''; } });
+f.addEventListener('input', e => {
+  if (e.target.id === 'file' || e.target.id === 'zoom') return;
+  const m = e.target.name?.match(/^(Present|Permanent)_(Division|District|Upazila)$/);
+  if (m) cascade(m[1]);
+  syncSame(); saveDraft();
+});
+f.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+
+// ছবি: মাথা ও মুখ ফ্রেমের প্রায় ৬৫%
 let img, view, base, detector;
 const draw = () => {
-  const s = base * 2 ** (-zoom.value / 100);
-  view.s = s;
+  view.s = base * 2 ** (-zoom.value / 100);
   g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 300);
-  g.drawImage(img, view.x - s / 2, view.y - s / 2, s, s, 0, 0, 300, 300);
+  g.drawImage(img, view.x - view.s / 2, view.y - view.s / 2, view.s, view.s, 0, 0, 300, 300);
+};
+const keep = () => {
+  let q = .92, url = cv.toDataURL('image/jpeg', q);
+  while (url.length * .75 > 100000 && q > .3) url = cv.toDataURL('image/jpeg', q -= .1);
+  photoData = url; photoChanged = true; saveDraft();
 };
 async function findFace(image) {
   if (!detector) {
@@ -82,53 +191,98 @@ async function findFace(image) {
   }
   return detector.detect(image).detections.map(d => d.boundingBox).sort((a, b) => b.width - a.width)[0];
 }
-file.onchange = async () => {
-  img = null; $('crop').hidden = true;
-  if (!file.files[0]) return;
-  const image = new Image(); image.src = URL.createObjectURL(file.files[0]);
-  try { await image.decode(); } catch { msg.textContent = 'এই ছবিটি খোলা যাচ্ছে না, JPG বা PNG দিন'; file.value = ''; return; }
-  msg.textContent = 'ছবি প্রস্তুত হচ্ছে…';
+$('file').onchange = async e => {
+  const chosen = e.target.files[0]; if (!chosen) return;
+  const image = new Image(); image.src = URL.createObjectURL(chosen);
+  try { await image.decode(); } catch { msg.textContent = 'এই ছবিটি খোলা যাচ্ছে না, JPG বা PNG দিন'; return; }
+  busy = true; $('send').disabled = true; msg.textContent = 'ছবি প্রস্তুত হচ্ছে…';
   let box; try { box = await findFace(image); } catch {}
   URL.revokeObjectURL(image.src);
   img = image; zoom.value = 0;
-  // মাথা ≈ মুখের বাক্সের ১.৪ গুণ, ফ্রেমের ৭৫% জুড়ে থাকবে
-  base = box ? box.height * 1.4 / .75 : Math.min(img.width, img.height);
+  base = box ? box.height * 1.4 / .65 : Math.min(img.width, img.height);
   view = box ? { x: box.originX + box.width / 2, y: box.originY + box.height * .4 } : { x: img.width / 2, y: img.height / 2 };
-  $('crop').hidden = false; draw();
+  $('preview').hidden = true; $('crop').hidden = false; draw(); keep();
+  busy = false; $('send').disabled = false;
   msg.textContent = box ? '' : 'মুখ শনাক্ত হয়নি। ছবিটি টেনে ও বড় করে মুখ দাগের ভেতরে আনুন।';
 };
-zoom.oninput = draw;
+zoom.oninput = draw; zoom.onchange = keep;
 cv.onpointerdown = e => cv.setPointerCapture(e.pointerId);
 cv.onpointermove = e => {
   if (!img || !cv.hasPointerCapture(e.pointerId)) return;
   const k = view.s / cv.clientWidth; view.x -= e.movementX * k; view.y -= e.movementY * k; draw();
 };
-const photo = () => {
-  let q = .92, url = cv.toDataURL('image/jpeg', q);
-  while (url.length * .75 > 100000 && q > .3) url = cv.toDataURL('image/jpeg', q -= .1);
-  return url;
-};
+cv.onpointerup = () => { if (img) keep(); };
 
-// একই ঠিকানা
-const parts = ['Village', 'Upazila', 'District', 'Division'];
-const copy = () => parts.forEach(p => {
-  const to = f['Permanent_' + p]; to.readOnly = same.checked;
-  if (same.checked) to.value = f['Present_' + p].value;
-});
-same.onchange = copy;
-f.addEventListener('input', e => { if (same.checked && e.target.name.startsWith('Present_')) copy(); });
-
+// পর্দা
+function screen(name) {
+  ['f', 'done', 'view'].forEach(id => $(id).hidden = id !== name);
+  if (name === 'done') $('ids').textContent = `Student ID: ${last.ids.Student_ID} | আবেদন নং: ${last.ids.App_ID}`;
+  scrollTo(0, 0);
+}
 f.onsubmit = async e => {
   e.preventDefault();
-  if (!img) { msg.textContent = 'শিক্ষার্থীর ছবি দিন'; return; }
-  const b = f.querySelector('button'); b.disabled = true; msg.textContent = 'জমা হচ্ছে…';
-  copy();
+  if (busy) return;
+  syncSame();
+  const v = collect(), data = { ...v, Edit_Token: token, Photo: photoChanged ? photoData : '' };
+  ['Present', 'Permanent'].forEach(p => { if (data[p + '_Upazila'] === OTHER) data[p + '_Upazila'] = data[p + '_Other']; });
+  busy = true; $('send').disabled = true; msg.textContent = 'জমা হচ্ছে, পাতাটি বন্ধ করবেন না…';
   try {
-    const r = await apiPost('apply', { data: { ...Object.fromEntries(new FormData(f)), Photo: photo() } });
-    f.reset(); img = null; $('crop').hidden = true; copy();
-    msg.textContent = `আবেদন জমা হয়েছে। Student ID: ${r.Student_ID} (আবেদন নং: ${r.App_ID})। আইডিটি লিখে রাখুন; ভর্তি নিশ্চিত হলে এটি দিয়ে লগইন করা যাবে।`;
+    const ids = await apiPost(editing ? 'update' : 'apply', { data });
+    last = { ids, token, v, data, photo: photoData, date: last && editing ? last.date : new Date().toLocaleDateString('bn-BD') };
+    store(LAST, last); store(DRAFT, null); dirty = editing = photoChanged = false; msg.textContent = '';
+    screen('done');
   } catch (err) { msg.textContent = err.message; }
-  b.disabled = false;
+  busy = false; $('send').disabled = false;
 };
+$('fresh').onclick = () => {
+  if (!confirm('নতুন আবেদন শুরু করলে আগের আবেদনটি এই ডিভাইস থেকে আর দেখা বা সংশোধন করা যাবে না। আগে Download করে রাখুন। এগোবেন?')) return;
+  store(LAST, null); store(DRAFT, null); last = null; editing = photoChanged = dirty = false; token = newToken();
+  load({}); setPhoto(''); $('file').value = ''; msg.textContent = ''; screen('f');
+};
+$('edit').onclick = () => {
+  editing = true; photoChanged = false; token = last.token;
+  load(last.v); setPhoto(last.photo); $('file').value = ''; $('send').textContent = 'সংশোধন জমা দিন'; screen('f'); saveDraft();
+};
+$('back').onclick = () => screen('done');
+
+// প্রিন্টযোগ্য ফর্ম
+const esc = s => String(s || '—').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const rows = list => '<table><tbody>' + list.map(([t, v]) => `<tr><td>${t}</td><td>${esc(v)}</td></tr>`).join('') + '</tbody></table>';
+const fit = () => $('sheet').style.zoom = Math.min(1, $('wrap').clientWidth / 718);
+addEventListener('resize', fit);
+$('show').onclick = () => {
+  const d = last.data, addr = p => ['Village', 'Upazila', 'District', 'Division'].map(k => d[p + '_' + k]).filter(Boolean).join(', ');
+  $('sheet').innerHTML = `<header><img src="assets/images/kcc_logo.jpeg" alt=""><div><h2>${esc(CONFIG.CENTER_NAME)}</h2><p>${esc(CONFIG.ADDRESS)}</p><p>মোবাইল: ${esc(CONFIG.PHONE)}</p></div></header>
+  <div class="top"><div><h2>ভর্তি আবেদন ফর্ম ২০২৭</h2><p><b>Student ID:</b> ${esc(last.ids.Student_ID)}<br><b>আবেদন নং:</b> ${esc(last.ids.App_ID)}<br><b>তারিখ:</b> ${esc(last.date)}</p></div>${last.photo ? `<img src="${esc(last.photo)}" alt="ছবি">` : '<div class="nophoto"></div>'}</div>
+  <h3>শিক্ষার্থীর তথ্য</h3>${rows([['নাম (বাংলা)', d.Student_Name], ['নাম (ইংরেজি)', d.Name_English], ['জন্মতারিখ', d.DOB], ['লিঙ্গ', d.Gender], ['ধর্ম', d.Religion], ['শ্রেণি', d.Class], ['বিদ্যালয়', d.School_Name]])}
+  <h3>অভিভাবকের তথ্য</h3>${rows([['পিতার নাম', d.Father_Name], ['মাতার নাম', d.Mother_Name], ['অবর্তমানে অভিভাবক', d.Local_Guardian], ['মোবাইল', d.Guardian_Phone]])}
+  <h3>ঠিকানা</h3>${rows([['বর্তমান', addr('Present')], ['স্থায়ী', addr('Permanent')]])}
+  <h3>অঙ্গীকারনামা</h3><p>☑ ${$('pledge').textContent}</p>
+  <div class="sign"><span>শিক্ষার্থী</span><span>অভিভাবক</span><span>পরিচালক</span></div>`;
+  $('viewmsg').textContent = ''; screen('view'); fit();
+};
+$('print').onclick = () => window.print();
+$('down').onclick = async () => {
+  $('viewmsg').textContent = 'PDF তৈরি হচ্ছে…';
+  try {
+    if (!window.html2pdf) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src: 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', onload: ok, onerror: no })));
+    $('sheet').style.zoom = 1;
+    await html2pdf().set({ margin: 8, filename: last.ids.Student_ID + '.pdf', image: { type: 'jpeg', quality: .96 }, html2canvas: { scale: 2, windowWidth: 1024 }, jsPDF: { format: 'a4' }, pagebreak: { mode: 'avoid-all' } }).from($('sheet')).save();
+    $('viewmsg').textContent = '';
+  } catch { $('viewmsg').textContent = 'PDF তৈরি করা যায়নি। প্রিন্ট বোতাম চেপে “Save as PDF” বাছাই করুন।'; }
+  fit();
+};
+
+// শুরু
+const draft = read(DRAFT);
+if (draft) {
+  ({ editing, photoChanged, token } = draft);
+  load(draft.v); setPhoto(draft.photo);
+  if (editing) $('send').textContent = 'সংশোধন জমা দিন';
+  screen('f');
+} else {
+  load({}); screen(last ? 'done' : 'f');
+}
 </script>
-</body></html>
+</body>
+</html>
