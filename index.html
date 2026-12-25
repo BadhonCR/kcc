@@ -6,7 +6,11 @@
   <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
   <title>কাঞ্চন কোচিং সেন্টার | সেনপাড়া, রংপুর</title>
   <meta name="description" content="কাঞ্চন কোচিং সেন্টার, সেনপাড়া, রংপুর। ২০২৭ সেশনে ভর্তি চলছে।">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
   <header class="header">
@@ -93,7 +97,7 @@
     </p>
   </footer>
 
-  <script src="assets/js/config.js"></script>
+  <script src="assets/js/config.js?v=3"></script>
   <script>
     document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
     document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
@@ -112,7 +116,7 @@
     async function loadBatches() {
       const body = document.getElementById('batchList');
       try {
-        const list = await apiGet('batches');
+        await apiCached('batches', list => {
         if (!list.length) return body.replaceChildren(emptyRow('ব্যাচের সময়সূচি শীঘ্রই জানানো হবে'));
         list.sort((a, b) => a.Class - b.Class);
         body.replaceChildren(...list.map(b => {
@@ -120,6 +124,7 @@
           tr.append(...[b.Class, b.Batch_Name, b.Days, b.Schedule_Time].map(v => make('td', v)));
           return tr;
         }));
+        });
       } catch {
         body.replaceChildren(emptyRow('সময়সূচি লোড করা যায়নি। পেজটি আবার লোড করুন।'));
       }
@@ -128,7 +133,7 @@
     async function loadNotices() {
       const box = document.getElementById('noticeList');
       try {
-        const list = await apiGet('notices');
+        await apiCached('notices', list => {
         if (!list.length) return box.replaceChildren(make('p', 'এখন কোনো নোটিশ নেই', 'empty'));
         list.sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
         box.replaceChildren(...list.map(n => {
@@ -136,6 +141,7 @@
           card.append(make('span', n.Date, 'badge'), make('h3', n.Title), make('p', n.Details));
           return card;
         }));
+        });
       } catch {
         box.replaceChildren(make('p', 'নোটিশ লোড করা যায়নি। পেজটি আবার লোড করুন।', 'empty'));
       }
@@ -144,6 +150,6 @@
     loadBatches();
     loadNotices();
   </script>
-  <script src="assets/js/nav.js"></script>
+  <script src="assets/js/nav.js?v=3"></script>
 </body>
 </html>
