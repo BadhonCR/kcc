@@ -67,10 +67,10 @@
       const table = make('table');
       const head = make('thead');
       const body = make('tbody');
-      head.append(row(['ব্যাচ', 'স্কুল', 'সময়সূচি'], 'th'));
+      head.append(row(['ব্যাচ', 'দিন', 'সময়সূচি'], 'th'));
       body.append(...batches
         .filter(b => String(b.Class) === cls)
-        .map(b => row([b.Batch_Name, b.School_Name || '—', b.Schedule_Time || '—'])));
+        .map(b => row([b.Batch_Name, b.Days || '—', b.Schedule_Time || '—'])));
       table.append(head, body);
 
       const wrap = make('div', '', 'table-wrap');
