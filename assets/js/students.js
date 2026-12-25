@@ -5,6 +5,20 @@ const uniq = key => [...new Set(D.Students.map(s => String(s[key] || '').trim())
 
 let filtersOpen = false, limit = 30;
 
+// কার্ড পর্দায় এলে ছবি আনা হয়, একবার আনা ছবি মনে রাখা হয়
+const photos = new Map();
+const photoWatch = new IntersectionObserver(entries => entries.forEach(async ({ isIntersecting, target }) => {
+  if (!isIntersecting) return;
+  photoWatch.unobserve(target);
+  const s = D.Students.find(x => x._row == target.dataset.photoRow);
+  if (!s) return;
+  if (!photos.has(s.Photo_URL)) photos.set(s.Photo_URL, call('photo', { sheet: 'Students', row: s._row }));
+  try {
+    const url = await photos.get(s.Photo_URL);
+    if (url) target.replaceChildren(Object.assign(new Image(), { src: url, alt: '' }));
+  } catch { photos.delete(s.Photo_URL); }
+}), { rootMargin: '200px' });
+
 function studentsPage() {
   const former = D.Students.filter(isFormer).length, current = D.Students.length - former;
   const fresh = D.Students.filter(s => !isFormer(s) && String(s.Admission_Date || '').slice(0, 7) === today().slice(0, 7)).length;
@@ -48,7 +62,7 @@ function studentsPage() {
     const cards = list.slice(0, limit).map(s => {
       const phone = esc(phoneText(s.Guardian_Phone));
       return `<article class="student">
-        <header><span class="initial" aria-hidden="true">${esc(String(s.Name || '?').trim()[0])}</span>
+        <header><span class="initial" aria-hidden="true" ${s.Photo_URL ? `data-photo-row="${s._row}"` : ''}>${esc(String(s.Name || '?').trim()[0])}</span>
         <div><h3>${esc(s.Name)}</h3><small>${esc(s.Student_ID)}</small></div>
         <span class="badge ${isFormer(s) ? 'warning' : 'success'}">${isFormer(s) ? 'প্রাক্তন' : 'বর্তমান'}</span></header>
         <dl>${[['শ্রেণি', CLASSES[s.Class - 1] || s.Class], ['ব্যাচ', s.Batch_Name], ['বিদ্যালয়', s.School_Name], ['ভর্তি', dateText(s.Admission_Date)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || '—')}</dd></div>`).join('')}
@@ -58,6 +72,7 @@ function studentsPage() {
     out.innerHTML = `<p class="muted" role="status">মোট ${bn(list.length)} জন</p>
       ${list.length ? `<div class="students">${cards}</div>` : '<p class="empty">কোনো শিক্ষার্থী পাওয়া যায়নি</p>'}
       ${list.length > limit ? '<button class="btn btn-outline" data-do="more">আরও দেখুন</button>' : ''}`;
+    out.querySelectorAll('[data-photo-row]').forEach(x => photoWatch.observe(x));
   };
   panel.oninput = panel.onchange = e => { if (e.target.name) { filters[e.target.name] = e.target.value; limit = 30; show(); } };
   panel.onsubmit = e => e.preventDefault();
