@@ -243,6 +243,7 @@ function render() {
   let page = own || location.hash.slice(1);
   if (own && !allowed.includes(own)) return location.replace('login.html');
   if (!own && page === 'students' && allowed.includes(page)) return location.replace('students.html');
+  if (!own && page === 'exam' && allowed.includes(page)) return location.replace('exam.html');
   if (!allowed.includes(page)) { page = allowed[0]; history.replaceState(null, '', '#' + page); }
   buildNav(); view.onchange = null; PAGES[page](); touched = false;
 }
