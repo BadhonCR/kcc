@@ -17,7 +17,6 @@ const cols = (list, keys, heads) => table(heads, list.map(x => keys.map(k => esc
 const FIELDS = {
   Students: [['Name', 'নাম'], ['Class', 'শ্রেণি', 'number'], ['Batch_Name', 'ব্যাচ'], ['School_Name', 'স্কুল'], ['Guardian_Phone', 'অভিভাবকের মোবাইল', 'tel'], ['Admission_Date', 'ভর্তির তারিখ', 'date'], ['Monthly_Fee', 'মাসিক বেতন', 'number'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
   Notices: [['Title', 'শিরোনাম'], ['Date', 'তারিখ', 'date'], ['Details', 'বিস্তারিত'], ['Visible', 'প্রকাশিত', ['Yes', 'No']]],
-  Teachers: [['Teacher_ID', 'শিক্ষক আইডি'], ['Name', 'নাম'], ['Phone', 'মোবাইল', 'tel'], ['Subject', 'বিষয়'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
   Fees: [['Receipt_No', 'রশিদ নং'], ['Payment_Date', 'তারিখ', 'date'], ['Student_ID', 'শিক্ষার্থী আইডি'], ['Name', 'নাম'], ['Month', 'মাস', MONTHS], ['Fee_Type', 'ধরন', ['মাসিক বেতন', 'ভর্তি ফি', 'পরীক্ষা ফি']], ['Amount', 'টাকা', 'number'], ['Note', 'মন্তব্য']],
   Expenses: [['Date', 'তারিখ', 'date'], ['Category', 'খাত', ['শিক্ষক বেতন', 'ভাড়া', 'বিল', 'অন্যান্য']], ['Teacher_ID', 'শিক্ষক আইডি (বেতন হলে)'], ['Month', 'মাস', MONTHS], ['Description', 'বিবরণ'], ['Amount', 'টাকা', 'number']]
 };
@@ -151,12 +150,15 @@ const PAGES = {
   profile() {
     const m = D.me || {};
     if (D.user.role === 'teacher') {
-      view.innerHTML = `<div class="card"><h2>${esc(m.Name)}</h2><p>${esc(m.Teacher_ID)}<br>${esc(m.Subject)}<br>${esc(m.Phone)}</p></div><h2>বেতন প্রাপ্তি</h2>${table(['মাস', 'পেয়েছেন'], MONTHS.map(x => [x, D.salary.some(s => s.Month === x && s.Category === 'শিক্ষক বেতন') ? '✅ হ্যাঁ' : 'না']))}`;
-      return;
+      view.innerHTML = `${teacherProfile(m)}<h2>বেতন প্রাপ্তি</h2>${table(['মাস', 'পেয়েছেন'], MONTHS.map(x => [x, D.salary.some(s => s.Month === x && s.Category === 'শিক্ষক বেতন') ? '✅ হ্যাঁ' : 'না']))}`;
+    } else {
+      const present = D.Attendance.filter(a => a.Status === 'Present').length, total = D.Attendance.length;
+      view.innerHTML = `${studentProfile(m, (D.Batches || [])[0])}
+        <div class="grid">${card('উপস্থিতির হার', total ? bn(Math.round(present / total * 100)) + '%' : '—')}${card('উপস্থিত দিন', bn(present) + ' / ' + bn(total))}${card('মোট পরিশোধ', '৳' + bn(sum(D.Fees)))}</div>
+        <h2>সাম্প্রতিক উপস্থিতি</h2>${table(['তারিখ', 'অবস্থা'], D.Attendance.slice(-10).reverse().map(a => [esc(dateText(a.Date)), a.Status === 'Present' ? '<span class="badge success">উপস্থিত</span>' : '<span class="badge danger">অনুপস্থিত</span>']))}
+        <h2>বেতন ও ফি</h2>${cols(D.Fees, ['Month', 'Fee_Type', 'Amount', 'Receipt_No'], ['মাস', 'ধরন', 'টাকা', 'রশিদ'])}`;
     }
-    view.innerHTML = `<div class="card"><h2>${esc(m.Name)}</h2><p>আইডি: ${esc(m.Student_ID)}<br>শ্রেণি: ${esc(m.Class)}<br>ব্যাচ: ${esc(m.Batch_Name)}<br>স্কুল: ${esc(m.School_Name)}<br>মাসিক বেতন: ৳${esc(m.Monthly_Fee)}</p></div>
-      <h2>উপস্থিতি: ${D.Attendance.filter(a => a.Status === 'Present').length} / ${D.Attendance.length} দিন</h2>${table(['তারিখ', 'অবস্থা'], D.Attendance.slice(-30).reverse().map(a => [esc(String(a.Date).slice(0, 10)), a.Status === 'Present' ? 'উপস্থিত' : 'অনুপস্থিত']))}
-      <h2>বেতন ও ফি</h2>${cols(D.Fees, ['Month', 'Fee_Type', 'Amount', 'Receipt_No'], ['মাস', 'ধরন', 'টাকা', 'রশিদ'])}`;
+    setAvatar(view, D.photo);
   },
   results() { view.innerHTML = '<h1>ফলাফল</h1>' + cols(D.Results.slice().reverse(), ['Exam_Name', 'Subject', 'Marks_Obtained', 'Total_Marks'], ['পরীক্ষা', 'বিষয়', 'প্রাপ্ত', 'পূর্ণমান']); },
   attendance() { view.innerHTML = '<h1>শিক্ষার্থী হাজিরা</h1>'; view.append(entry(false)); },
@@ -184,7 +186,7 @@ const PAGES = {
     view.append(box);
   },
   notices() { list('নোটিশ', 'Notices'); },
-  teachers() { list('শিক্ষক', 'Teachers'); },
+  teachers() { teachersPage(); },
   admissions() {
     view.innerHTML = '<h1>ভর্তি আবেদন</h1>';
     const box = document.createElement('div'); box.className = 'stack';
