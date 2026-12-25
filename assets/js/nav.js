@@ -34,9 +34,9 @@
     if (r === 'teacher') items = [items[0], [l('profile'), 'user', 'প্রোফাইল'], [l('attendance'), 'check', 'হাজিরা'], [l('exam'), 'edit', 'পরীক্ষা'], ...(u.canManage ? [[l('manage'), 'manage', 'ম্যানেজ']] : [])];
     if (boss) items = [[l('dashboard'), 'dash', 'Dashboard'], [l('manage'), 'manage', 'Manage'], [l('money'), 'fund', 'Fund'], [l('more'), 'more', 'More'], [l('about'), 'about', 'About']];
     else if (u) items.push(['#logout', 'out', 'লগআউট']);
-    let h = location.hash.slice(1);
+    let h = location.hash.slice(1) || document.body.dataset.page || '';
     if (boss) h = PARENT[h] || h;
-    const here = (location.pathname.split('/').pop() || 'index.html') + (h ? '#' + h : '');
+    const here = (document.body.dataset.page ? 'login.html' : location.pathname.split('/').pop() || 'index.html') + (h ? '#' + h : '');
     nav.innerHTML = items.map(([to, i, t]) => `<a href="${to}" class="${to === here ? 'active' : ''}">${svg(IC[i])}<span>${t}</span></a>`).join('');
     nav.onclick = e => { if (e.target.closest('a')?.getAttribute('href') === '#logout') { e.preventDefault(); logout(); } };
   };
