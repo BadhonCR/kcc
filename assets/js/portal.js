@@ -244,15 +244,35 @@ function render() {
   if (own && !allowed.includes(own)) return location.replace('login.html');
   if (!own && page === 'students' && allowed.includes(page)) return location.replace('students.html');
   if (!allowed.includes(page)) { page = allowed[0]; history.replaceState(null, '', '#' + page); }
-  buildNav(); view.onchange = null; PAGES[page]();
+  buildNav(); view.onchange = null; PAGES[page](); touched = false;
 }
 
-async function load() {
-  D = await call('boot');
-  localStorage.setItem('kc', JSON.stringify({ token: session().token, user: D.user }));
-  render();
+let seq = 0, touched = false;
+['input', 'click'].forEach(type => view.addEventListener(type, () => touched = true));
+
+function cached() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem('kc_boot'));
+    return c.token === session().token && Date.now() - c.at < 300000 ? c.data : null;
+  } catch { return null; }
 }
-const open_ = () => { view.innerHTML = '<div class="loader"></div>'; load().catch(e => view.innerHTML = `<p class="empty">${esc(e.message)}। পাতাটি আবার লোড করুন।</p>`); };
+
+// quiet: পুরোনো তথ্য দেখানো অবস্থায় ব্যবহারকারী কিছু লিখলে পাতা নতুন করে আঁকা হয় না
+async function load(quiet) {
+  const n = ++seq, data = await call('boot');
+  if (n !== seq) return;
+  const unchanged = JSON.stringify(data) === JSON.stringify(D);
+  D = data;
+  localStorage.setItem('kc', JSON.stringify({ token: session().token, user: D.user }));
+  try { sessionStorage.setItem('kc_boot', JSON.stringify({ token: session().token, at: Date.now(), data })); } catch {}
+  if (!(quiet && (touched || unchanged))) render();
+}
+const open_ = () => {
+  const old = cached();
+  if (old) { D = old; render(); return load(true).catch(() => {}); }
+  view.innerHTML = '<div class="loader"></div>';
+  load().catch(e => view.innerHTML = `<p class="empty">${esc(e.message)}। পাতাটি আবার লোড করুন।</p>`);
+};
 
 form.onsubmit = async e => {
   e.preventDefault();
