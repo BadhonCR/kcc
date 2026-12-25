@@ -23,6 +23,19 @@ async function request_(url, options) {
 const apiGet = action =>
   request_(`${CONFIG.API_URL}?action=${encodeURIComponent(action)}`);
 
+// আগের তথ্য সঙ্গে সঙ্গে দেখায়, তারপর নতুন তথ্য এলে বদলে দেয়
+async function apiCached(action, paint) {
+  const key = 'kc_pub_' + action;
+  let old = null;
+  try { old = localStorage.getItem(key); if (old) paint(JSON.parse(old)); } catch {}
+  try {
+    const data = await apiGet(action), text = JSON.stringify(data);
+    if (text === old) return;
+    paint(data);
+    try { localStorage.setItem(key, text); } catch {}
+  } catch (e) { if (!old) throw e; }
+}
+
 // text/plain avoids a CORS preflight
 const apiPost = (action, payload = {}) => request_(CONFIG.API_URL, {
   method: 'POST',
