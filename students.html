@@ -1,1 +1,35 @@
-<!DOCTYPE html><meta charset="UTF-8"><script>location.replace("login.html#manage")</script>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
+  <title>শিক্ষার্থী | কাঞ্চন কোচিং সেন্টার</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  </head>
+<body data-page="students">
+  <header class="header">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo">
+        <span>কাঞ্চন কোচিং সেন্টার</span>
+      </a>
+      <nav class="nav" aria-label="মেনু"></nav>
+</div></header>
+<main class="section container">
+<form class="card form" id="login" style="max-width:460px;margin-inline:auto" hidden>
+<h2 class="full">পোর্টাল লগইন</h2>
+<label class="field full">আপনি কে?<select name="role"><option value="student">শিক্ষার্থী / অভিভাবক</option><option value="teacher">শিক্ষক</option><option value="staff">অ্যাডমিন / মডারেটর</option></select></label>
+<label class="field full">আইডি<input name="userId" placeholder="যেমন: KC27-0001, TCH-01 বা admin" autocomplete="off" autocapitalize="none" required></label>
+<label class="field full">পাসওয়ার্ড (শিক্ষার্থী ও শিক্ষকের জন্য ফোন নম্বর)<input name="password" class="secret" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+<label class="full"><input type="checkbox" onchange="this.form.password.classList.toggle('secret',!this.checked)"> পাসওয়ার্ড দেখুন</label>
+<button class="btn full">লগইন করুন</button><p class="full" id="err" role="alert" style="color:var(--margin)"></p></form>
+<div id="view" class="stack"></div>
+</main>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/students.js"></script>
+<script src="assets/js/portal.js"></script>
+</body></html>
