@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
 
 :root {
   --ink: #16263d;
@@ -216,3 +215,29 @@ input[readonly] { background: var(--paper); color: var(--muted); }
   .profile-body { padding: 1rem; }
   .profile dl > div { grid-template-columns: 6.5rem minmax(0, 1fr); }
 }
+
+/* শিক্ষার্থী পাতা */
+[hidden] { display: none !important; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--board); border-radius: var(--radius); padding: .75rem; text-align: center; }
+.stats strong { display: block; font-size: 1.6rem; color: var(--board); line-height: 1.3; }
+.stats span { font-size: .85rem; color: var(--muted); }
+.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+.toolbar > input { width: 100%; min-width: 0; min-height: 48px; padding: .6rem 1rem; font: inherit; border: 1px solid #b9c8cc; border-radius: 8px; background: var(--card); }
+.toolbar > .card { grid-column: 1 / -1; }
+.count { display: inline-block; min-width: 1.5em; border-radius: 99px; background: var(--marigold); color: var(--ink); font-size: .8rem; }
+.students { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 1rem; }
+.student { display: flex; flex-direction: column; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; box-shadow: 0 2px 8px rgb(22 38 61 / .06); }
+.student header { display: flex; align-items: center; gap: .75rem; }
+.student header div { flex: 1; min-width: 0; }
+.student h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.student small { color: var(--muted); }
+.initial { flex-shrink: 0; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--board); color: #fff; font-size: 1.3rem; font-weight: 700; }
+.student dl { flex: 1; border-block: 1px solid var(--line); padding-block: .5rem; font-size: .95rem; }
+.student dl div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem; }
+.student dt { color: var(--muted); }
+.student dd { overflow-wrap: anywhere; }
+.student footer { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.student footer .btn { min-height: 44px; }
+@media screen and (max-width: 500px) { .page-head .btn { width: 100%; } }
