@@ -41,8 +41,8 @@ function editor(sheet, rec = {}, approve) {
 
 async function send(el, action, body) {
   const b = el.querySelector('button'); b.disabled = true;
-  try { await call(action, body); await load(); alert('সংরক্ষণ হয়েছে'); }
-  catch (e) { alert(e.message); b.disabled = false; }
+  try { await call(action, body); await load(); toast('সংরক্ষণ হয়েছে'); }
+  catch (e) { toast(e.message, true); b.disabled = false; }
 }
 
 // তালিকা + সংশোধন ফর্ম
@@ -115,42 +115,68 @@ const PAGES = {
     view.innerHTML = '<h1>পরীক্ষা ও নম্বর</h1>'; view.append(entry(true));
     view.insertAdjacentHTML('beforeend', cols(D.Results.slice(-30).reverse(), ['Exam_Name', 'Student_ID', 'Subject', 'Marks_Obtained'], ['পরীক্ষা', 'আইডি', 'বিষয়', 'নম্বর']));
   },
-  manage() {
-    view.innerHTML = '<h1>ম্যানেজ</h1>';
-    const names = { Students: 'শিক্ষার্থী', Admissions: 'ভর্তি আবেদন', Batches: 'ব্যাচ', Notices: 'নোটিশ', ...(D.Teachers && { Teachers: 'শিক্ষক' }) };
-    tabs(names, k => {
-      if (k !== 'Admissions') return crud(k, D[k]);
+  manage() { hub('ম্যানেজ', [['attendance', 'হাজিরা'], ['exam', 'পরীক্ষা ও নম্বর এন্ট্রি'], ['students', 'শিক্ষার্থী'], ['admissions', 'ভর্তি আবেদন'], ['batches', 'ব্যাচ যোগ'], ...(boss() ? [] : [['notices', 'নোটিশ']])]); },
+  more() {
+    hub('আরও', [['notices', 'নোটিশ তৈরি'], ['teachers', 'শিক্ষক যোগ'], ['settings', 'অনুমতি ও পাসওয়ার্ড'], ...(D.user.role === 'admin' ? [['audit', 'লগ']] : [])]);
+    view.insertAdjacentHTML('beforeend', '<button class="btn btn-danger" id="out">লগআউট</button>');
+    $('#out').onclick = () => logout();
+  },
+  students() { list('শিক্ষার্থী', 'Students'); },
+  batches() { list('ব্যাচ', 'Batches'); },
+  notices() { list('নোটিশ', 'Notices'); },
+  teachers() { list('শিক্ষক', 'Teachers'); },
+  admissions() {
+    view.innerHTML = '<h1>ভর্তি আবেদন</h1>';
+    const box = document.createElement('div'); box.className = 'stack';
+    box.innerHTML = table(['নাম', 'শ্রেণি', 'মোবাইল', ''], D.Admissions.filter(a => a.Status === 'Pending').map(a => [esc(a.Student_Name), esc(a.Class), esc(a.Guardian_Phone), `<button class="btn btn-sm" data-row="${a._row}">যাচাই করুন</button>`]));
+    box.onclick = e => {
+      const a = D.Admissions.find(x => x._row == e.target.dataset.row); if (!a) return;
+      box.replaceChildren(editor('Students', { ...a, Name: a.Student_Name, Status: 'Active' }, true));
+    };
+    view.append(box);
+  },
+  money() {
+    const summary = (title, n) => {
+      const m = {};
+      const add = (rows, key, i) => rows.forEach(x => { const d = String(x[key] || '').slice(0, n); if (d) (m[d] ||= [0, 0])[i] += Number(x.Amount || 0); });
+      add(D.Fees, 'Payment_Date', 0); add(D.Expenses, 'Date', 1);
+      return `<h2>${title}</h2>` + table(['সময়', 'আয়', 'ব্যয়', 'স্থিতি'], Object.keys(m).sort().reverse().slice(0, 31).map(d => [esc(d), m[d][0], m[d][1], m[d][0] - m[d][1]]));
+    };
+    view.innerHTML = `<h1>ফান্ড</h1><div class="grid">${card('মোট আয় ৳', sum(D.Fees))}${card('মোট ব্যয় ৳', sum(D.Expenses))}${card('স্থিতি ৳', sum(D.Fees) - sum(D.Expenses))}</div>`;
+    tabs({ Fees: 'বেতন কালেকশন', Expenses: 'শিক্ষক পেমেন্ট ও ব্যয়', Daily: 'দৈনিক হিসাব', Monthly: 'মাসিক হিসাব' }, k => {
+      if (D[k]) return crud(k, D[k]);
       const box = document.createElement('div'); box.className = 'stack';
-      box.innerHTML = table(['নাম', 'শ্রেণি', 'মোবাইল', ''], D.Admissions.filter(a => a.Status === 'Pending').map(a => [esc(a.Student_Name), esc(a.Class), esc(a.Guardian_Phone), `<button class="btn btn-sm" data-row="${a._row}">যাচাই করুন</button>`]));
-      box.onclick = e => {
-        const a = D.Admissions.find(x => x._row == e.target.dataset.row); if (!a) return;
-        box.replaceChildren(editor('Students', { ...a, _row: a._row, Name: a.Student_Name, Status: 'Active' }, true));
-      };
+      box.innerHTML = k === 'Daily' ? summary('দৈনিক হিসাব', 10) : summary('মাসিক হিসাব', 7);
       return box;
     });
   },
-  money() {
-    view.innerHTML = `<h1>আয় ও ব্যয়</h1><div class="grid">${card('আয় ৳', sum(D.Fees))}${card('ব্যয় ৳', sum(D.Expenses))}</div>`;
-    tabs({ Fees: 'বেতন/ফি গ্রহণ', Expenses: 'ব্যয়' }, k => crud(k, D[k]));
+  about() {
+    view.innerHTML = `<h1>About</h1><div class="card"><h2>${esc(CONFIG.CENTER_NAME)}</h2><p>${esc(CONFIG.ADDRESS)}<br>মোবাইল: ${esc(CONFIG.PHONE)}</p><p class="muted">শিক্ষার্থী ভর্তি, হাজিরা, পরীক্ষা ও হিসাব ব্যবস্থাপনার ওয়েব অ্যাপ।</p></div>
+      <div class="card"><h2>অ্যাপ আপডেট</h2><p>নতুন সংস্করণ ডাউনলোড হলে ফাইলটি খুলে Install চাপুন।</p><button class="btn" id="update">আপডেট করুন</button></div>`;
+    $('#update').onclick = () => { toast('আপডেট ডাউনলোড শুরু হচ্ছে…'); location.assign(['https://github.com', 'BadhonCR/kcc/releases/latest/download/KCC.apk'].join('/')); };
   },
   settings() {
     view.innerHTML = '<h1>সেটিং</h1><h2>শিক্ষকের ম্যানেজ অনুমতি</h2>' + D.Teachers.map(t => `<label class="card" style="display:flex;gap:.75rem;align-items:center"><input type="checkbox" data-row="${t._row}" ${t.Can_Manage === 'Yes' ? 'checked' : ''} style="width:28px;height:28px">${esc(t.Name)}</label>`).join('');
     view.onchange = async e => {
       const row = +e.target.dataset.row; if (!row) return;
-      try { await call('save', { sheet: 'Teachers', row, data: { Can_Manage: e.target.checked ? 'Yes' : 'No' } }); await load(); } catch (err) { alert(err.message); }
+      try { await call('save', { sheet: 'Teachers', row, data: { Can_Manage: e.target.checked ? 'Yes' : 'No' } }); await load(); } catch (err) { toast(err.message, true); }
     };
     if (D.user.role !== 'admin') return;
     const f = document.createElement('form'); f.className = 'card form';
-    f.innerHTML = '<h2 class="full">পাসওয়ার্ড পরিবর্তন</h2><label class="field">কার<select name="Key"><option value="ADMIN_PASS">অ্যাডমিন</option><option value="MOD_PASS">মডারেটর</option></select></label><label class="field">নতুন পাসওয়ার্ড<input name="Value" type="password" minlength="6" required></label><button class="btn full">পরিবর্তন করুন</button>';
+    f.innerHTML = '<h2 class="full">পাসওয়ার্ড পরিবর্তন</h2><label class="field">কার<select name="Key"><option value="ADMIN_PASS">অ্যাডমিন</option><option value="MOD_PASS">মডারেটর</option></select></label><label class="field">নতুন পাসওয়ার্ড<input name="Value" class="secret" type="text" autocomplete="off" minlength="6" required></label><button class="btn full">পরিবর্তন করুন</button>';
     f.onsubmit = e => { e.preventDefault(); send(f, 'password', { data: Object.fromEntries(new FormData(f)) }); };
     view.append(f);
   },
   audit() { view.innerHTML = '<h1>সাম্প্রতিক পরিবর্তন</h1>' + cols(D.Audit_Log || [], ['Timestamp', 'User_ID', 'Action', 'Details'], ['সময়', 'ইউজার', 'কাজ', 'বিস্তারিত']); }
 };
 
+const boss = () => ['admin', 'moderator'].includes(D.user.role);
+const hub = (title, items) => view.innerHTML = `<h1>${title}</h1><div class="hub">${items.map(([k, t]) => `<a class="card" href="#${k}">${t}</a>`).join('')}</div>`;
+const list = (title, sheet) => { view.innerHTML = `<h1>${title}</h1>`; view.append(crud(sheet, D[sheet] || [])); };
+
 function render() {
   const r = D.user.role;
-  const allowed = r === 'student' ? ['profile', 'results'] : r === 'teacher' ? ['profile', 'attendance', 'exam', ...(D.user.canManage ? ['manage'] : [])] : ['dashboard', 'attendance', 'exam', 'manage', 'money', 'settings', ...(r === 'admin' ? ['audit'] : [])];
+  const allowed = r === 'student' ? ['profile', 'results'] : r === 'teacher' ? ['profile', 'attendance', 'exam', ...(D.user.canManage ? ['manage', 'students', 'admissions', 'batches', 'notices'] : [])] : ['dashboard', 'manage', 'attendance', 'exam', 'students', 'admissions', 'batches', 'money', 'more', 'notices', 'teachers', 'settings', 'about', ...(r === 'admin' ? ['audit'] : [])];
   let page = location.hash.slice(1);
   if (!allowed.includes(page)) { page = allowed[0]; history.replaceState(null, '', '#' + page); }
   buildNav(); view.onchange = null; PAGES[page]();
