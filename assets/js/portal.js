@@ -16,7 +16,6 @@ const cols = (list, keys, heads) => table(heads, list.map(x => keys.map(k => esc
 // ফিল্ড: [কী, লেবেল, ধরন বা অপশন]
 const FIELDS = {
   Students: [['Name', 'নাম'], ['Class', 'শ্রেণি', 'number'], ['Batch_Name', 'ব্যাচ'], ['School_Name', 'স্কুল'], ['Guardian_Phone', 'অভিভাবকের মোবাইল', 'tel'], ['Admission_Date', 'ভর্তির তারিখ', 'date'], ['Monthly_Fee', 'মাসিক বেতন', 'number'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
-  Batches: [['Batch_ID', 'ব্যাচ আইডি'], ['Class', 'শ্রেণি', 'number'], ['Batch_Name', 'ব্যাচের নাম'], ['School_Name', 'স্কুল'], ['Schedule_Time', 'সময়'], ['Teacher_Name', 'শিক্ষক'], ['Default_Fee', 'মাসিক ফি', 'number']],
   Notices: [['Title', 'শিরোনাম'], ['Date', 'তারিখ', 'date'], ['Details', 'বিস্তারিত'], ['Visible', 'প্রকাশিত', ['Yes', 'No']]],
   Teachers: [['Teacher_ID', 'শিক্ষক আইডি'], ['Name', 'নাম'], ['Phone', 'মোবাইল', 'tel'], ['Subject', 'বিষয়'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
   Fees: [['Receipt_No', 'রশিদ নং'], ['Payment_Date', 'তারিখ', 'date'], ['Student_ID', 'শিক্ষার্থী আইডি'], ['Name', 'নাম'], ['Month', 'মাস', MONTHS], ['Fee_Type', 'ধরন', ['মাসিক বেতন', 'ভর্তি ফি', 'পরীক্ষা ফি']], ['Amount', 'টাকা', 'number'], ['Note', 'মন্তব্য']],
@@ -28,6 +27,7 @@ function editor(sheet, rec = {}, approve) {
   const inputs = FIELDS[sheet].map(([k, label, type]) => {
     const val = rec[k] ?? (type === 'date' ? today() : '');
     const need = OPTIONAL.includes(k) && !(k === 'Teacher_ID' && sheet === 'Teachers') ? '' : 'required';
+    if (k === 'Batch_Name') return `<label class="field">${label}${batchSelect(rec.Class, val)}</label>`;
     return `<label class="field">${label}${Array.isArray(type)
       ? `<select name="${k}">${type.map(o => `<option ${o == val ? 'selected' : ''}>${o}</option>`).join('')}</select>`
       : `<input name="${k}" type="${type || 'text'}" value="${esc(type === 'date' ? String(val).slice(0, 10) : val)}" ${need}>`}</label>`;
@@ -35,7 +35,56 @@ function editor(sheet, rec = {}, approve) {
   const f = document.createElement('form');
   f.className = 'card form';
   f.innerHTML = `<h2 class="full">${approve ? 'যাচাই করে ভর্তি নিশ্চিত করুন' : rec._row ? 'সংশোধন' : 'নতুন যোগ'}</h2>${inputs}<button class="btn full">${approve ? 'ভর্তি নিশ্চিত করুন' : 'সংরক্ষণ করুন'}</button>`;
+  f.elements.Class?.addEventListener('change', () => { f.elements.Batch_Name.outerHTML = batchSelect(f.elements.Class.value, f.elements.Batch_Name.value); });
   f.onsubmit = e => { e.preventDefault(); send(f, approve ? 'approve' : 'save', { sheet, row: rec._row, data: Object.fromEntries(new FormData(f)) }); };
+  return f;
+}
+
+const bn = v => String(v ?? '').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const CLASSES = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম'];
+const DAYS = ['শনি-সোম-বুধ', 'রবি-মঙ্গল-বৃহস্পতি'];
+const option = (value, text, chosen) => `<option value="${esc(value)}" ${String(value) === String(chosen) ? 'selected' : ''}>${esc(text)}</option>`;
+
+// বিদ্যমান ব্যাচ: বাছাই করা শ্রেণিরগুলো আগে
+function batchSelect(cls, chosen = '') {
+  const group = (label, list) => {
+    const names = [...new Set(list.map(b => String(b.Batch_Name)))];
+    return names.length ? `<optgroup label="${label}">${names.map(n => option(n, n, chosen)).join('')}</optgroup>` : '';
+  };
+  const same = D.Batches.filter(b => String(b.Class) === String(cls));
+  const rest = D.Batches.filter(b => !same.some(s => s.Batch_Name === b.Batch_Name));
+  return `<select name="Batch_Name" required><option value="">${D.Batches.length ? 'ব্যাচ বাছাই করুন' : 'আগে ব্যাচ যোগ করুন'}</option>${group('এই শ্রেণির ব্যাচ', same)}${group('অন্যান্য ব্যাচ', rest)}</select>`;
+}
+
+// "4:30 PM" ↔ "16:30"
+const to24 = t => {
+  const m = String(t).match(/(\d{1,2})\s*:\s*(\d{2})\s*([AP]M)/i);
+  return m ? String(m[1] % 12 + (m[3].toUpperCase() === 'PM' ? 12 : 0)).padStart(2, '0') + ':' + m[2] : '';
+};
+const to12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+
+function batchForm(rec = {}) {
+  const [start, end] = String(rec.Schedule_Time || '').split(/[-–]/).map(to24);
+  const chosen = String(rec.Teacher_Name || '').split(',').map(x => x.trim()).filter(Boolean);
+  const teachers = [...new Set([...(D.Teachers || []).filter(t => t.Status !== 'Inactive').map(t => String(t.Name)), ...chosen])];
+  const f = document.createElement('form');
+  f.className = 'card form';
+  f.innerHTML = `<h2 class="full">${rec._row ? 'ব্যাচ সংশোধন' : 'নতুন ব্যাচ যোগ করুন'}</h2>
+    <label class="field">ব্যাচ আইডি / ব্যাচের নাম<input name="Batch_Name" value="${esc(rec.Batch_Name)}" maxlength="30" required></label>
+    <label class="field">শ্রেণি<select name="Class" required><option value="">বাছাই করুন</option>${CLASSES.map((c, i) => option(i + 1, c + ' শ্রেণি', rec.Class)).join('')}</select></label>
+    <fieldset class="full choices"><legend>দিন</legend>${DAYS.map(d => `<label><input type="radio" name="Days" value="${d}" ${rec.Days === d ? 'checked' : ''} required>${d}</label>`).join('')}</fieldset>
+    <div class="full pair"><label class="field">শুরুর সময়<input type="time" name="start" value="${start || ''}" required></label><label class="field">শেষের সময়<input type="time" name="end" value="${end || ''}" required></label></div>
+    <fieldset class="full choices"><legend>শিক্ষক (একাধিক বাছাই করা যাবে)</legend>${teachers.map(t => `<label><input type="checkbox" name="teacher" value="${esc(t)}" ${chosen.includes(t) ? 'checked' : ''}>${esc(t)}</label>`).join('') || '<p class="muted">আগে শিক্ষক যোগ করুন</p>'}</fieldset>
+    <button class="btn full">সংরক্ষণ করুন</button>`;
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = new FormData(f), name = v.get('Batch_Name').trim(), teacher = v.getAll('teacher').join(', ');
+    if (!name) return toast('ব্যাচের নাম লিখুন', true);
+    if (D.Batches.some(b => b._row !== rec._row && String(b.Batch_Name).trim().toUpperCase() === name.toUpperCase())) return toast('এই নামের ব্যাচ আগে থেকেই আছে', true);
+    if (v.get('end') <= v.get('start')) return toast('শেষের সময় শুরুর সময়ের পরে দিন', true);
+    if (!teacher) return toast('অন্তত একজন শিক্ষক বাছাই করুন', true);
+    send(f, 'save', { sheet: 'Batches', row: rec._row, data: { Batch_ID: name, Batch_Name: name, Class: v.get('Class'), Days: v.get('Days'), Schedule_Time: `${to12(v.get('start'))} - ${to12(v.get('end'))}`, Teacher_Name: teacher } });
+  };
   return f;
 }
 
@@ -121,8 +170,19 @@ const PAGES = {
     view.insertAdjacentHTML('beforeend', '<button class="btn btn-danger" id="out">লগআউট</button>');
     $('#out').onclick = () => logout();
   },
-  students() { list('শিক্ষার্থী', 'Students'); },
-  batches() { list('ব্যাচ', 'Batches'); },
+  students() { studentsPage(); },
+  batches() {
+    view.innerHTML = '<h1>ব্যাচ</h1>';
+    const box = document.createElement('div'); box.className = 'stack';
+    box.append(batchForm());
+    box.insertAdjacentHTML('beforeend', table(['ব্যাচ', 'শ্রেণি', 'দিন', 'সময়', 'শিক্ষক', ''], D.Batches.map(b => [...['Batch_Name', 'Class', 'Days', 'Schedule_Time', 'Teacher_Name'].map(k => esc(b[k])), `<button class="btn btn-sm" data-row="${b._row}">সংশোধন</button>`])));
+    box.onclick = e => {
+      const row = e.target.dataset.row; if (!row) return;
+      box.firstChild.replaceWith(batchForm(D.Batches.find(b => b._row == row)));
+      box.firstChild.scrollIntoView();
+    };
+    view.append(box);
+  },
   notices() { list('নোটিশ', 'Notices'); },
   teachers() { list('শিক্ষক', 'Teachers'); },
   admissions() {
@@ -171,13 +231,16 @@ const PAGES = {
 };
 
 const boss = () => ['admin', 'moderator'].includes(D.user.role);
-const hub = (title, items) => view.innerHTML = `<h1>${title}</h1><div class="hub">${items.map(([k, t]) => `<a class="card" href="#${k}">${t}</a>`).join('')}</div>`;
+const hub = (title, items) => view.innerHTML = `<h1>${title}</h1><div class="hub">${items.map(([k, t]) => `<a class="card" href="${k === 'students' ? 'students.html' : '#' + k}">${t}</a>`).join('')}</div>`;
 const list = (title, sheet) => { view.innerHTML = `<h1>${title}</h1>`; view.append(crud(sheet, D[sheet] || [])); };
 
 function render() {
   const r = D.user.role;
   const allowed = r === 'student' ? ['profile', 'results'] : r === 'teacher' ? ['profile', 'attendance', 'exam', ...(D.user.canManage ? ['manage', 'students', 'admissions', 'batches', 'notices'] : [])] : ['dashboard', 'manage', 'attendance', 'exam', 'students', 'admissions', 'batches', 'money', 'more', 'notices', 'teachers', 'settings', 'about', ...(r === 'admin' ? ['audit'] : [])];
-  let page = location.hash.slice(1);
+  const own = document.body.dataset.page;
+  let page = own || location.hash.slice(1);
+  if (own && !allowed.includes(own)) return location.replace('login.html');
+  if (!own && page === 'students' && allowed.includes(page)) return location.replace('students.html');
   if (!allowed.includes(page)) { page = allowed[0]; history.replaceState(null, '', '#' + page); }
   buildNav(); view.onchange = null; PAGES[page]();
 }
