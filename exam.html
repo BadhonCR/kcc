@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
+  <title>পরীক্ষা ও ফলাফল | কাঞ্চন কোচিং সেন্টার</title>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  </head>
+<body data-page="exam">
+  <header class="header">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <img src="assets/images/kcc_logo.jpeg" alt="কাঞ্চন কোচিং সেন্টার লোগো" class="brand-logo">
+        <span>কাঞ্চন কোচিং সেন্টার</span>
+      </a>
+      <nav class="nav" aria-label="মেনু"></nav>
+</div></header>
+<main class="section container">
+<form class="card form" id="login" style="max-width:460px;margin-inline:auto" hidden>
+<h2 class="full">পোর্টাল লগইন</h2>
+<label class="field full">আপনি কে?<select name="role"><option value="student">শিক্ষার্থী / অভিভাবক</option><option value="teacher">শিক্ষক</option><option value="staff">অ্যাডমিন / মডারেটর</option></select></label>
+<label class="field full">আইডি<input name="userId" placeholder="যেমন: KC27-0001, TCH-01 বা admin" autocomplete="off" autocapitalize="none" required></label>
+<label class="field full">পাসওয়ার্ড (শিক্ষার্থী ও শিক্ষকের জন্য ফোন নম্বর)<input name="password" class="secret" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+<label class="full"><input type="checkbox" onchange="this.form.password.classList.toggle('secret',!this.checked)"> পাসওয়ার্ড দেখুন</label>
+<button class="btn full">লগইন করুন</button><p class="full" id="err" role="alert" style="color:var(--margin)"></p></form>
+<div id="view" class="stack"></div>
+</main>
+<script src="assets/js/config.js?v=5"></script>
+<script src="assets/js/nav.js?v=5"></script>
+<script src="assets/js/cropper.js?v=5"></script>
+<script src="assets/js/profile.js?v=5"></script>
+<script src="assets/js/teachers.js?v=5"></script>
+<script src="assets/js/portal.js?v=5"></script>
+<script src="assets/js/pro.js?v=5"></script>
+<script src="assets/js/ui.js?v=5"></script>
+<script src="assets/js/exam.js?v=5"></script>
+</body></html>
