@@ -21,9 +21,9 @@
 <form class="card form" id="login" style="max-width:460px;margin-inline:auto" hidden>
 <h2 class="full">পোর্টাল লগইন</h2>
 <label class="field full">আপনি কে?<select name="role"><option value="student">শিক্ষার্থী / অভিভাবক</option><option value="teacher">শিক্ষক</option><option value="staff">অ্যাডমিন / মডারেটর</option></select></label>
-<label class="field full">আইডি<input name="userId" placeholder="যেমন: KC27-0001, TCH-01 বা admin" autocomplete="username" autocapitalize="none" required></label>
-<label class="field full">পাসওয়ার্ড (শিক্ষার্থী ও শিক্ষকের জন্য ফোন নম্বর)<input name="password" type="password" autocomplete="current-password" required></label>
-<label class="full"><input type="checkbox" onchange="this.form.password.type=this.checked?'text':'password'"> পাসওয়ার্ড দেখুন</label>
+<label class="field full">আইডি<input name="userId" placeholder="যেমন: KC27-0001, TCH-01 বা admin" autocomplete="off" autocapitalize="none" required></label>
+<label class="field full">পাসওয়ার্ড (শিক্ষার্থী ও শিক্ষকের জন্য ফোন নম্বর)<input name="password" class="secret" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+<label class="full"><input type="checkbox" onchange="this.form.password.classList.toggle('secret',!this.checked)"> পাসওয়ার্ড দেখুন</label>
 <button class="btn full">লগইন করুন</button><p class="full" id="err" role="alert" style="color:var(--margin)"></p></form>
 <div id="view" class="stack"></div>
 </main>
