@@ -238,7 +238,7 @@ const list = (title, sheet) => { view.innerHTML = `<h1>${title}</h1>`; view.appe
 
 function render() {
   const r = D.user.role;
-  const allowed = r === 'student' ? ['profile', 'results'] : r === 'teacher' ? ['profile', 'attendance', 'exam', ...(D.user.canManage ? ['manage', 'students', 'admissions', 'batches', 'notices'] : [])] : ['dashboard', 'manage', 'attendance', 'exam', 'students', 'admissions', 'batches', 'money', 'more', 'notices', 'teachers', 'settings', 'about', ...(r === 'admin' ? ['audit'] : [])];
+  const allowed = r === 'student' ? ['profile', 'results'] : r === 'teacher' ? ['profile', 'attendance', 'exam', ...(D.user.canManage ? ['manage', 'students', 'admissions', 'batches', 'notices'] : [])] : ['dashboard', 'manage', 'attendance', 'exam', 'students', 'admissions', 'batches', 'money', 'more', 'reports', 'notices', 'teachers', 'settings', 'about', ...(r === 'admin' ? ['audit'] : [])];
   const own = document.body.dataset.page;
   let page = own || location.hash.slice(1);
   if (own && !allowed.includes(own)) return location.replace('login.html');
@@ -285,4 +285,5 @@ form.onsubmit = async e => {
   b.disabled = false;
 };
 addEventListener('hashchange', () => D && render());
-if (session()) open_(); else form.hidden = false;
+// pro.js লোড হওয়ার পর প্রথমবার পাতা আঁকা হয়
+addEventListener('DOMContentLoaded', () => { if (session()) open_(); else form.hidden = false; });
