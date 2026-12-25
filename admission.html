@@ -37,7 +37,10 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 @media(max-width:768px){.sheet table,.sheet tbody{display:table;width:100%}.sheet tbody{display:table-row-group}.sheet tr{display:table-row!important;margin:0!important;padding:0!important}.sheet td{display:table-cell!important;text-align:left!important}}
 @media print{
   @page{size:A4;margin:8mm}
-  body{background:#fff;padding:0!important}
+  body{background:#fff;padding:0!important;-webkit-text-size-adjust:100%}
+  #wrap{overflow:visible}
+  .sheet{width:100%!important;padding:12px!important;font-size:12.5px!important;break-inside:avoid}
+  .sheet .sign{margin-top:32px!important}
   body>:not(main),main>:not(#view),.actions,#viewmsg{display:none!important}
   main{padding:0!important;margin:0!important}
   .sheet{zoom:1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -66,8 +69,8 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 <label>ছোট–বড় করুন <input type="range" id="zoom" min="-100" max="100" value="0"></label>
 <small class="muted">মাথা ও মুখ দাগের ভেতরে না থাকলে ছবিটি টেনে সরান বা ছোট–বড় করুন।</small></div></div>
 <label class="field"><span class="req">শ্রেণি</span><select name="Class" required><option value="">বাছাই করুন</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-<label class="field"><span class="req">অধ্যয়নরত বিদ্যালয়</span><input name="School_Name" list="schools" placeholder="বাছাই করুন বা নিজে লিখুন" required></label>
-<datalist id="schools"></datalist>
+<label class="field"><span class="req">অধ্যয়নরত বিদ্যালয়</span><select id="pick" required></select></label>
+<label class="field" id="otherSchool" hidden><span class="req">বিদ্যালয়ের নাম লিখুন</span><input name="School_Name" autocomplete="off" required></label>
 <label class="field">পিতার নাম<input name="Father_Name"></label>
 <label class="field">মাতার নাম<input name="Mother_Name"></label>
 <label class="field">পিতা-মাতার অবর্তমানে অভিভাবক<input name="Local_Guardian" placeholder="নাম ও সম্পর্ক"></label>
@@ -109,7 +112,12 @@ const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b 
 let photoData = '', photoChanged = false, editing = false, dirty = false, busy = false, token = newToken();
 let last = read(LAST);
 
-$('schools').innerHTML = ['আদর্শ উচ্চ বিদ্যালয়, রংপুর', 'ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ, রংপুর', 'কালেক্টরেট স্কুল অ্যান্ড কলেজ, রংপুর', 'কেরামতিয়া উচ্চ বিদ্যালয়, রংপুর', 'লায়ন্স স্কুল অ্যান্ড কলেজ, রংপুর', 'পুলিশ লাইনস স্কুল অ্যান্ড কলেজ, রংপুর', 'রংপুর জিলা স্কুল', 'সমাজকল্যাণ বিদ্যাবীথি বালিকা বিদ্যালয় ও কলেজ', 'শিশু নিকেতন উচ্চ বিদ্যালয়, রংপুর'].map(s => `<option value="${s}">`).join('');
+const SCHOOLS = ['ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ, রংপুর', 'কালেক্টরেট স্কুল অ্যান্ড কলেজ, রংপুর', 'লায়ন্স স্কুল অ্যান্ড কলেজ, রংপুর', 'পুলিশ লাইনস স্কুল অ্যান্ড কলেজ, রংপুর', 'রংপুর জিলা স্কুল', 'সমাজকল্যাণ বিদ্যাবীথি বালিকা বিদ্যালয় ও কলেজ'];
+const pick = $('pick'), school = f.elements.School_Name;
+pick.replaceChildren(new Option('বাছাই করুন', ''), ...SCHOOLS.map(s => new Option(s)), new Option('অন্যান্য (নিজে লিখুন)', 'other'));
+const otherBox = on => $('otherSchool').hidden = !on;
+const syncSchool = () => { const v = school.value; pick.value = !v ? '' : SCHOOLS.includes(v) ? v : 'other'; otherBox(pick.value === 'other'); };
+pick.addEventListener('input', () => { const o = pick.value === 'other'; school.value = o ? '' : pick.value; otherBox(o); if (o) school.focus(); });
 f.elements.DOB.max = new Date().toISOString().slice(0, 10);
 
 // ঠিকানা: বিভাগ → জেলা → উপজেলা → গ্রাম
@@ -150,7 +158,7 @@ function load(v) {
     if (e.type === 'checkbox') e.checked = v[e.name] === 'Yes'; else e.value = v[e.name];
   });
   ['Present', 'Permanent'].forEach(p => cascade(p, Object.fromEntries(PARTS.slice(0, 3).map(k => [k, v[p + '_' + k] || '']))));
-  syncSame();
+  syncSame(); syncSchool();
 }
 function setPhoto(url) {
   photoData = url || ''; img = null; $('crop').hidden = true;
@@ -234,8 +242,8 @@ f.onsubmit = async e => {
   } catch (err) { msg.textContent = err.message; }
   busy = false; $('send').disabled = false;
 };
-$('fresh').onclick = () => {
-  if (!confirm('নতুন আবেদন শুরু করলে আগের আবেদনটি এই ডিভাইস থেকে আর দেখা বা সংশোধন করা যাবে না। আগে Download করে রাখুন। এগোবেন?')) return;
+$('fresh').onclick = async () => {
+  if (!await ask('নতুন আবেদন শুরু করলে আগের আবেদনটি এই ডিভাইস থেকে আর দেখা বা সংশোধন করা যাবে না। আগে Download করে রাখুন। এগোবেন?')) return;
   store(LAST, null); store(DRAFT, null); last = null; editing = photoChanged = dirty = false; token = newToken();
   load({}); setPhoto(''); $('file').value = ''; msg.textContent = ''; screen('f');
 };
@@ -261,16 +269,27 @@ $('show').onclick = () => {
   <div class="sign"><span>শিক্ষার্থী</span><span>অভিভাবক</span><span>পরিচালক</span></div>`;
   $('viewmsg').textContent = ''; screen('view'); fit();
 };
-$('print').onclick = () => window.print();
+const lib = src => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src: 'https://cdnjs.cloudflare.com/ajax/libs/' + src, onload: ok, onerror: e => { e.target.remove(); no(); } })));
 $('down').onclick = async () => {
   $('viewmsg').textContent = 'PDF তৈরি হচ্ছে…';
+  const box = Object.assign(document.createElement('div'), { style: 'position:absolute;left:-9999px;top:0;width:718px' });
   try {
-    if (!window.html2pdf) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src: 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', onload: ok, onerror: no })));
-    $('sheet').style.zoom = 1;
-    await html2pdf().set({ margin: 8, filename: last.ids.Student_ID + '.pdf', image: { type: 'jpeg', quality: .96 }, html2canvas: { scale: 2, windowWidth: 1024 }, jsPDF: { format: 'a4' }, pagebreak: { mode: 'avoid-all' } }).from($('sheet')).save();
-    $('viewmsg').textContent = '';
-  } catch { $('viewmsg').textContent = 'PDF তৈরি করা যায়নি। প্রিন্ট বোতাম চেপে “Save as PDF” বাছাই করুন।'; }
-  fit();
+    if (!window.html2canvas) await lib('html2canvas/1.4.1/html2canvas.min.js');
+    if (!window.jspdf) await lib('jspdf/2.5.1/jspdf.umd.min.js');
+    const copy = $('sheet').cloneNode(true); copy.style.zoom = 1; box.append(copy); document.body.append(box);
+    await document.fonts.ready;
+    await Promise.all([...copy.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+    const c = await html2canvas(copy, { scale: 2, backgroundColor: '#fff', windowWidth: 1024 });
+    const k = Math.min(194 / c.width, 281 / c.height), pdf = new jspdf.jsPDF({ format: 'a4' });
+    pdf.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', (210 - c.width * k) / 2, 8, c.width * k, c.height * k);
+    pdf.save(last.ids.Student_ID + '.pdf');
+    $('viewmsg').textContent = / wv\)/.test(navigator.userAgent) ? 'ফাইল না নামলে Chrome ব্রাউজার থেকে ডাউনলোড করুন।' : 'PDF ডাউনলোড হয়েছে।';
+  } catch { $('viewmsg').textContent = 'PDF তৈরি করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।'; }
+  box.remove();
+};
+$('print').onclick = () => {
+  if (/ wv\)/.test(navigator.userAgent)) $('viewmsg').textContent = 'অ্যাপের ভেতরে প্রিন্ট না হলে Chrome ব্রাউজার ব্যবহার করুন।';
+  window.print();
 };
 
 // শুরু
