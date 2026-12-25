@@ -105,6 +105,7 @@ function attendanceReport(box) {
 
 /* ফান্ড */
 let moneyTab = 'fee', period = 'month';
+const seen = [today(), today().slice(0, 7), today().slice(0, 4)];
 
 function recentList(box, form, sheet, list, heads, row) {
   const wrap = el('section', '', `<h2>সাম্প্রতিক এন্ট্রি</h2>` + table([...heads, ''], list.slice(-15).reverse().map(x => [...row(x).map(esc), `<button type="button" class="btn btn-sm btn-outline" data-row="${x._row}">সংশোধন</button>`])));
@@ -214,8 +215,11 @@ Object.assign(PAGES, {
     $('#out').onclick = () => logout();
   },
   money() {
-    const net = n => { const k = today().slice(0, n), inc = sum(D.Fees.filter(x => day(x.Payment_Date).startsWith(k))), exp = sum(D.Expenses.filter(x => day(x.Date).startsWith(k))); return `<div><b>আয় ${taka(inc)}</b><b>ব্যয় ${taka(exp)}</b><strong>${taka(inc - exp)}</strong></div>`; };
-    view.innerHTML = `<h1>ফান্ড</h1><div class="periods">${[['আজ', 10], ['এ মাস', 7], ['এ বছর', 4]].map(([t, n]) => `<section><h3>${t}</h3>${net(n)}</section>`).join('')}</div><p class="muted">সর্বমোট স্থিতি: <b>${taka(sum(D.Fees) - sum(D.Expenses))}</b></p>`;
+    const net = k => { const inc = sum(D.Fees.filter(x => day(x.Payment_Date).startsWith(k))), exp = sum(D.Expenses.filter(x => day(x.Date).startsWith(k))); return `<b>আয় ${taka(inc)}</b><b>ব্যয় ${taka(exp)}</b><strong>${taka(inc - exp)}</strong>`; };
+    const years = [...new Set([today(), ...D.Fees.map(x => day(x.Payment_Date)), ...D.Expenses.map(x => day(x.Date))].map(d => d.slice(0, 4)).filter(Boolean))].sort().reverse();
+    const inputs = [['দৈনিক', `<input type="date" data-k="0" value="${seen[0]}" aria-label="তারিখ">`], ['মাসিক', `<input type="month" data-k="1" value="${seen[1]}" aria-label="মাস">`], ['বার্ষিক', `<select data-k="2" aria-label="বছর">${years.map(y => option(y, bn(y), seen[2])).join('')}</select>`]];
+    view.innerHTML = `<h1>ফান্ড</h1><div class="periods">${inputs.map(([t, i], n) => `<section><h3>${t}</h3>${i}<div>${net(seen[n])}</div></section>`).join('')}</div><p class="muted">সর্বমোট স্থিতি: <b>${taka(sum(D.Fees) - sum(D.Expenses))}</b></p>`;
+    view.querySelector('.periods').onchange = e => { const k = e.target.dataset.k; if (k && e.target.value) { seen[k] = e.target.value; e.target.nextElementSibling.innerHTML = net(seen[k]); } };
     const box = el('div', 'stack');
     view.append(segments([['fee', 'টিউশন ফি'], ['salary', 'টিচার পেমেন্ট'], ['other', 'অন্যান্য ব্যয়'], ['ledger', 'হিসাব']], moneyTab, k => { moneyTab = k; render(); }), box);
     MONEY[moneyTab](box);
