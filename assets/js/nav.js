@@ -24,7 +24,7 @@
     manage: 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4', fund: 'M3 7h18v12H3zM3 7l13-3v3M16 13h2', more: 'M5 12h.01M12 12h.01M19 12h.01',
     about: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7h.01', out: 'M10 4H4v16h6M9 12h11M16 8l4 4-4 4'
   };
-  const PARENT = { attendance: 'manage', exam: 'manage', students: 'manage', admissions: 'manage', batches: 'manage', notices: 'more', teachers: 'more', settings: 'more', audit: 'more' };
+  const PARENT = { attendance: 'manage', exam: 'manage', students: 'manage', admissions: 'manage', batches: 'manage', notices: 'more', teachers: 'more', settings: 'more', audit: 'more', reports: 'more' };
   window.buildNav = () => {
     const nav = document.querySelector('.header .nav');
     if (!nav) return;
