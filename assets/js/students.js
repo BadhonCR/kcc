@@ -2,7 +2,6 @@
 const filters = { status: 'Active', cls: '', school: '', batch: '', gender: '', from: '', to: '', q: '' };
 const isFormer = s => s.Status === 'Inactive';
 const uniq = key => [...new Set(D.Students.map(s => String(s[key] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'bn'));
-const phoneText = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '0' + d : String(p || ''); };
 
 function studentsPage() {
   view.innerHTML = `<div class="card-head"><h1>শিক্ষার্থী</h1><button class="btn btn-accent" id="add">নতুন শিক্ষার্থী যোগ করুন</button></div>`;
@@ -44,13 +43,22 @@ function studentsPage() {
       `<a href="tel:${esc(phoneText(s.Guardian_Phone))}">${esc(phoneText(s.Guardian_Phone))}</a>`,
       esc(String(s.Admission_Date || '').slice(0, 10)),
       isFormer(s) ? '<span class="badge warning">প্রাক্তন</span>' : '<span class="badge success">বর্তমান</span>',
-      `<button class="btn btn-sm" data-row="${s._row}">দেখুন ও সংশোধন</button>`]));
+      `<button class="btn btn-sm" data-row="${s._row}">প্রোফাইল</button>`]));
   };
   panel.oninput = panel.onchange = e => { if (e.target.name) { filters[e.target.name] = e.target.value; show(); } };
   panel.onsubmit = e => e.preventDefault();
   $('#clear').onclick = () => { Object.keys(filters).forEach(k => filters[k] = k === 'status' ? 'Active' : ''); studentsPage(); };
-  out.onclick = e => { const row = e.target.dataset.row; if (row) studentForm(D.Students.find(s => s._row == row)); };
+  out.onclick = e => { const row = e.target.dataset.row; if (row) studentView(D.Students.find(s => s._row == row)); };
   show();
+}
+
+function studentView(s) {
+  view.innerHTML = `<div class="actions"><button class="btn" id="edit">সংশোধন করুন</button><button class="btn btn-outline" id="back">তালিকায় ফিরুন</button></div>${studentProfile(s, D.Batches.find(b => String(b.Batch_Name) === String(s.Batch_Name)))}`;
+  $('#edit').onclick = () => studentForm(s);
+  $('#back').onclick = () => studentsPage();
+  scrollTo(0, 0);
+  const shown = view.querySelector('.profile');
+  if (s.Photo_URL) call('photo', { sheet: 'Students', row: s._row }).then(url => setAvatar(shown, url)).catch(() => {});
 }
 
 function studentForm(rec = {}) {
@@ -74,11 +82,7 @@ function studentForm(rec = {}) {
     <label class="field">জন্মতারিখ<input type="date" name="DOB" value="${esc(String(rec.DOB || '').slice(0, 10))}" max="${today()}"></label>
     ${select('Gender', 'লিঙ্গ', pickList(['ছেলে', 'মেয়ে', 'অন্যান্য']))}
     ${select('Religion', 'ধর্ম', pickList(['হিন্দু', 'মুসলিম', 'বৌদ্ধ', 'খ্রিষ্টান']))}
-    <div class="field full">শিক্ষার্থীর ছবি${rec.Photo_URL ? ' <small class="muted">ছবি আছে। বদলাতে নতুন ছবি দিন।</small>' : ''}
-      <input type="file" accept="image/*" id="photo">
-      <div id="crop" class="stack" hidden><canvas class="cropper" width="300" height="300"></canvas>
-      <label>ছোট–বড় করুন <input type="range" id="zoom" min="1" max="3" step="0.05" value="1"></label>
-      <small class="muted">ছবিটি টেনে মুখ মাঝখানে আনুন।</small></div></div>
+    <div class="field full" data-photo></div>
     ${select('Class', 'শ্রেণি *', [['', 'বাছাই করুন'], ...CLASSES.map((c, i) => [i + 1, c + ' শ্রেণি'])], 'required')}
     <label class="field">অধ্যয়নরত বিদ্যালয় *<select id="pick" required>${[['', 'বাছাই করুন'], ...SCHOOLS.map(x => [x, x]), ['other', OTHER]].map(([v, t]) => option(v, t, known ? rec.School_Name : rec.School_Name ? 'other' : '')).join('')}</select></label>
     <label class="field" id="otherSchool" ${known || !rec.School_Name ? 'hidden' : ''}>বিদ্যালয়ের নাম *<input name="School_Name" value="${val('School_Name')}"></label>
@@ -136,34 +140,12 @@ function studentForm(rec = {}) {
     syncSame();
   });
 
-  // ছবি: বর্গাকার ৩০০×৩০০, সর্বোচ্চ ১০০ KB
-  const cv = q('canvas'), g = cv.getContext('2d'), zoom = q('#zoom');
-  let img = null, at;
-  const draw = () => {
-    const s = Math.min(img.width, img.height) / zoom.value;
-    at.x = Math.min(Math.max(at.x, s / 2), img.width - s / 2);
-    at.y = Math.min(Math.max(at.y, s / 2), img.height - s / 2);
-    g.drawImage(img, at.x - s / 2, at.y - s / 2, s, s, 0, 0, 300, 300);
-  };
-  q('#photo').onchange = async e => {
-    const file = e.target.files[0]; img = null; q('#crop').hidden = true;
-    if (!file) return;
-    const next = new Image(); next.src = URL.createObjectURL(file);
-    try { await next.decode(); } catch { return toast('এই ছবিটি খোলা যাচ্ছে না, JPG বা PNG দিন', true); }
-    URL.revokeObjectURL(next.src);
-    img = next; zoom.value = 1; at = { x: img.width / 2, y: Math.min(img.width, img.height) / 2 };
-    q('#crop').hidden = false; draw();
-  };
-  zoom.oninput = () => img && draw();
-  cv.onpointerdown = e => cv.setPointerCapture(e.pointerId);
-  cv.onpointermove = e => {
-    if (!img || !cv.hasPointerCapture(e.pointerId)) return;
-    const k = Math.min(img.width, img.height) / zoom.value / cv.clientWidth;
-    at.x -= e.movementX * k; at.y -= e.movementY * k; draw();
-  };
+  const picker = photoPicker(q('[data-photo]'));
+  if (rec.Photo_URL) call('photo', { sheet: 'Students', row: rec._row }).then(url => picker.show(url)).catch(() => {});
 
   f.onsubmit = e => {
     e.preventDefault();
+    if (picker.busy) return toast('ছবি প্রস্তুত হওয়া পর্যন্ত অপেক্ষা করুন', true);
     syncSame();
     const data = {};
     [...f.elements].forEach(x => { if (x.name) data[x.name] = x.value.trim(); });
@@ -173,11 +155,8 @@ function studentForm(rec = {}) {
       if (data[p + '_Upazila'] === OTHER) data[p + '_Upazila'] = data[p + '_Other'];
       delete data[p + '_Other'];
     });
-    if (img) {
-      let quality = .92, url = cv.toDataURL('image/jpeg', quality);
-      while (url.length * .75 > 100000 && quality > .3) url = cv.toDataURL('image/jpeg', quality -= .1);
-      data.Photo = url;
-    }
+    const photo = picker.data();
+    if (photo) data.Photo = photo;
     send(f, 'save', { sheet: 'Students', row: rec._row, data });
   };
 }
