@@ -267,3 +267,17 @@ input[readonly] { background: var(--paper); color: var(--muted); }
 #printArea { display: none; }
 @media screen and (max-width: 860px) { .savebar { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); } }
 @media print { body:has(#printArea) > * { display: none !important; } body > #printArea { display: block !important; } #printArea th, #printArea td { border: 1px solid #999; white-space: normal; font-size: .8rem; padding: .25rem; } }
+
+/* ড্যাশবোর্ড, ফান্ড ও পরীক্ষা */
+.dash { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.lines { list-style: none; }
+.lines li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.bar { display: grid; grid-template-columns: 3rem 1fr 2.5rem; align-items: center; gap: .5rem; }
+.bar i { height: .6rem; border-radius: 9px; background: linear-gradient(90deg, var(--board) var(--w), var(--line) var(--w)); }
+.periods input, .periods select { width: 100%; min-height: 44px; font: inherit; margin-bottom: .5rem; }
+.mark { width: 6rem; min-height: 44px; font: inherit; text-align: center; }
+.exam-card { overflow-x: auto; }
+.exam-card summary { cursor: pointer; min-height: 44px; }
+.exam-card summary b { margin-right: .5rem; }
+.exam-card small { display: block; color: var(--muted); }
+@media print { .marksheet { break-after: page; } }
