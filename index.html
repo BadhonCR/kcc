@@ -69,7 +69,7 @@
       <h2>ব্যাচ ও সময়সূচি</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>শ্রেণি</th><th>ব্যাচ</th><th>স্কুল</th><th>সময়</th></tr></thead>
+          <thead><tr><th>শ্রেণি</th><th>ব্যাচ</th><th>দিন</th><th>সময়</th></tr></thead>
           <tbody id="batchList"><tr><td colspan="4" class="empty">লোড হচ্ছে…</td></tr></tbody>
         </table>
       </div>
@@ -117,7 +117,7 @@
         list.sort((a, b) => a.Class - b.Class);
         body.replaceChildren(...list.map(b => {
           const tr = document.createElement('tr');
-          tr.append(...[b.Class, b.Batch_Name, b.School_Name, b.Schedule_Time].map(v => make('td', v)));
+          tr.append(...[b.Class, b.Batch_Name, b.Days, b.Schedule_Time].map(v => make('td', v)));
           return tr;
         }));
       } catch {
