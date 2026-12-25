@@ -3,16 +3,22 @@ const filters = { status: 'Active', cls: '', school: '', batch: '', gender: '', 
 const isFormer = s => s.Status === 'Inactive';
 const uniq = key => [...new Set(D.Students.map(s => String(s[key] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'bn'));
 
+let filtersOpen = false, limit = 30;
+
 function studentsPage() {
-  view.innerHTML = `<div class="card-head"><h1>শিক্ষার্থী</h1><button class="btn btn-accent" id="add">নতুন শিক্ষার্থী যোগ করুন</button></div>`;
+  const former = D.Students.filter(isFormer).length, current = D.Students.length - former;
+  const fresh = D.Students.filter(s => !isFormer(s) && String(s.Admission_Date || '').slice(0, 7) === today().slice(0, 7)).length;
+  view.innerHTML = `<div class="page-head"><div><h1>শিক্ষার্থী</h1><p class="muted">২০২৭ সেশনের শিক্ষার্থী ব্যবস্থাপনা</p></div><button class="btn btn-accent" id="add">+ নতুন শিক্ষার্থী যোগ করুন</button></div>
+    <div class="stats">${[['বর্তমান', current], ['প্রাক্তন', former], ['এ মাসে ভর্তি', fresh]].map(([t, n]) => `<div><strong>${bn(n)}</strong><span>${t}</span></div>`).join('')}</div>`;
   $('#add').onclick = () => studentForm();
 
   const select = (key, label, items) => `<label class="field">${label}<select name="${key}">${items.map(([v, t]) => option(v, t, filters[key])).join('')}</select></label>`;
   const all = list => [['', 'সব'], ...list.map(x => [x, x])];
   const panel = document.createElement('form');
-  panel.className = 'card stack';
-  panel.innerHTML = `<label class="field">খুঁজুন<input name="q" type="search" placeholder="নাম, আইডি বা মোবাইল" value="${esc(filters.q)}"></label>
-    <div class="filters">
+  panel.className = 'toolbar';
+  panel.innerHTML = `<input name="q" type="search" aria-label="শিক্ষার্থী খুঁজুন" placeholder="নাম, আইডি বা মোবাইল" value="${esc(filters.q)}">
+    <button type="button" class="btn btn-outline" id="toggle" aria-controls="filterPanel" aria-expanded="${filtersOpen}">ফিল্টার <span class="count" hidden></span></button>
+    <div class="card stack" id="filterPanel" ${filtersOpen ? '' : 'hidden'}><div class="filters">
     ${select('status', 'ধরন', [['Active', 'বর্তমান'], ['Inactive', 'প্রাক্তন'], ['', 'সবাই']])}
     ${select('cls', 'শ্রেণি', [['', 'সব'], ...CLASSES.map((c, i) => [i + 1, c])])}
     ${select('school', 'বিদ্যালয়', all(uniq('School_Name')))}
@@ -20,13 +26,14 @@ function studentsPage() {
     ${select('gender', 'লিঙ্গ', all(['ছেলে', 'মেয়ে', 'অন্যান্য']))}
     <label class="field">ভর্তি: থেকে<input type="date" name="from" value="${filters.from}"></label>
     <label class="field">ভর্তি: পর্যন্ত<input type="date" name="to" value="${filters.to}"></label>
-    </div>
-    <button type="button" class="btn btn-outline btn-sm" id="clear">ফিল্টার মুছুন</button>`;
+    </div><button type="button" class="btn btn-outline btn-sm" id="clear">ফিল্টার মুছুন</button></div>`;
   const out = document.createElement('div'); out.className = 'stack';
   view.append(panel, out);
 
   const show = () => {
     const f = filters, q = f.q.trim().toLowerCase();
+    const used = ['cls', 'school', 'batch', 'gender', 'from', 'to'].filter(k => f[k]).length + (f.status !== 'Active');
+    const count = panel.querySelector('.count'); count.textContent = bn(used); count.hidden = !used;
     const list = D.Students.filter(s => {
       const date = String(s.Admission_Date || '').slice(0, 10);
       return (!f.status || isFormer(s) === (f.status === 'Inactive'))
@@ -38,17 +45,34 @@ function studentsPage() {
         && (!f.to || (date && date <= f.to))
         && (!q || [s.Name, s.Name_English, s.Student_ID, phoneText(s.Guardian_Phone)].join(' ').toLowerCase().includes(q));
     }).sort((a, b) => a.Class - b.Class || String(a.Name).localeCompare(String(b.Name), 'bn'));
-    out.innerHTML = `<p class="muted" role="status">মোট ${bn(list.length)} জন</p>` + table(['নাম', 'আইডি', 'শ্রেণি', 'ব্যাচ', 'বিদ্যালয়', 'মোবাইল', 'ভর্তির তারিখ', 'ধরন', ''], list.map(s => [
-      esc(s.Name), esc(s.Student_ID), esc(s.Class), esc(s.Batch_Name), esc(s.School_Name),
-      `<a href="tel:${esc(phoneText(s.Guardian_Phone))}">${esc(phoneText(s.Guardian_Phone))}</a>`,
-      esc(String(s.Admission_Date || '').slice(0, 10)),
-      isFormer(s) ? '<span class="badge warning">প্রাক্তন</span>' : '<span class="badge success">বর্তমান</span>',
-      `<button class="btn btn-sm" data-row="${s._row}">প্রোফাইল</button>`]));
+    const cards = list.slice(0, limit).map(s => {
+      const phone = esc(phoneText(s.Guardian_Phone));
+      return `<article class="student">
+        <header><span class="initial" aria-hidden="true">${esc(String(s.Name || '?').trim()[0])}</span>
+        <div><h3>${esc(s.Name)}</h3><small>${esc(s.Student_ID)}</small></div>
+        <span class="badge ${isFormer(s) ? 'warning' : 'success'}">${isFormer(s) ? 'প্রাক্তন' : 'বর্তমান'}</span></header>
+        <dl>${[['শ্রেণি', CLASSES[s.Class - 1] || s.Class], ['ব্যাচ', s.Batch_Name], ['বিদ্যালয়', s.School_Name], ['ভর্তি', dateText(s.Admission_Date)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || '—')}</dd></div>`).join('')}
+        <div><dt>মোবাইল</dt><dd>${phone ? `<a href="tel:${phone}">${phone}</a>` : '—'}</dd></div></dl>
+        <footer><button class="btn btn-sm btn-outline" data-do="view" data-row="${s._row}">প্রোফাইল</button><button class="btn btn-sm" data-do="edit" data-row="${s._row}">সংশোধন</button></footer></article>`;
+    }).join('');
+    out.innerHTML = `<p class="muted" role="status">মোট ${bn(list.length)} জন</p>
+      ${list.length ? `<div class="students">${cards}</div>` : '<p class="empty">কোনো শিক্ষার্থী পাওয়া যায়নি</p>'}
+      ${list.length > limit ? '<button class="btn btn-outline" data-do="more">আরও দেখুন</button>' : ''}`;
   };
-  panel.oninput = panel.onchange = e => { if (e.target.name) { filters[e.target.name] = e.target.value; show(); } };
+  panel.oninput = panel.onchange = e => { if (e.target.name) { filters[e.target.name] = e.target.value; limit = 30; show(); } };
   panel.onsubmit = e => e.preventDefault();
-  $('#clear').onclick = () => { Object.keys(filters).forEach(k => filters[k] = k === 'status' ? 'Active' : ''); studentsPage(); };
-  out.onclick = e => { const row = e.target.dataset.row; if (row) studentView(D.Students.find(s => s._row == row)); };
+  $('#toggle').onclick = () => {
+    filtersOpen = !filtersOpen;
+    $('#filterPanel').hidden = !filtersOpen;
+    $('#toggle').setAttribute('aria-expanded', filtersOpen);
+  };
+  $('#clear').onclick = () => { Object.keys(filters).forEach(k => filters[k] = k === 'status' ? 'Active' : ''); limit = 30; studentsPage(); };
+  out.onclick = e => {
+    const b = e.target.closest('[data-do]'); if (!b) return;
+    if (b.dataset.do === 'more') { limit += 30; return show(); }
+    const s = D.Students.find(x => x._row == b.dataset.row);
+    b.dataset.do === 'edit' ? studentForm(s) : studentView(s);
+  };
   show();
 }
 
