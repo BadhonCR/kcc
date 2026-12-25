@@ -11,7 +11,7 @@
 
   window.session = () => { try { return JSON.parse(localStorage.getItem('kc')); } catch { return null; } };
   window.logout = async () => {
-    const s = session(); localStorage.removeItem('kc');
+    const s = session(); localStorage.removeItem('kc'); sessionStorage.removeItem('kc_boot');
     try { if (s) await apiPost('logout', { token: s.token }); } catch {}
     location.href = 'login.html'; if (location.pathname.endsWith('login.html')) location.reload();
   };
