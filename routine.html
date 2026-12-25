@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ক্লাস রুটিন ২০২৭ | কাঞ্চন কোচিং সেন্টার</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
   <link rel="icon" type="image/jpeg" href="assets/images/kcc_logo.jpeg">
 </head>
 <body>
@@ -44,7 +48,7 @@
     <p>মোবাইল: <a data-call data-config="PHONE"></a></p>
   </footer>
 
-  <script src="assets/js/config.js"></script>
+  <script src="assets/js/config.js?v=3"></script>
   <script>
     document.querySelectorAll('[data-config]').forEach(el => el.textContent = CONFIG[el.dataset.config]);
     document.querySelectorAll('[data-call]').forEach(el => el.href = 'tel:' + CONFIG.PHONE.replace(/-/g, ''));
@@ -90,14 +94,17 @@
 
     async function load() {
       try {
-        batches = await apiGet('batches');
-        if (!batches.length) {
-          return output.replaceChildren(make('p', 'রুটিন শীঘ্রই প্রকাশ করা হবে', 'empty'));
-        }
-        const classes = [...new Set(batches.map(b => String(b.Class)))].sort((a, b) => a - b);
-        filter.append(...classes.map(c => new Option(bn(c), c)));
-        filter.disabled = print.disabled = false;
-        render();
+        await apiCached('batches', list => {
+          batches = list;
+          const chosen = filter.value;
+          filter.length = 1;
+          filter.disabled = print.disabled = !batches.length;
+          if (!batches.length) return output.replaceChildren(make('p', 'রুটিন শীঘ্রই প্রকাশ করা হবে', 'empty'));
+          const classes = [...new Set(batches.map(b => String(b.Class)))].sort((a, b) => a - b);
+          filter.append(...classes.map(c => new Option(bn(c), c)));
+          filter.value = classes.includes(chosen) ? chosen : '';
+          render();
+        });
       } catch {
         output.replaceChildren(make('p', 'রুটিন লোড করা যায়নি। পেজটি আবার লোড করুন।', 'empty'));
       }
@@ -107,6 +114,6 @@
     print.addEventListener('click', () => window.print());
     load();
   </script>
-  <script src="assets/js/nav.js"></script>
+  <script src="assets/js/nav.js?v=3"></script>
 </body>
 </html>
