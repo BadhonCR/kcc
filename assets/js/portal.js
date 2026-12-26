@@ -43,6 +43,15 @@ function noticeEditor(rec) {
     box.setCustomValidity(n > 40 ? 'সর্বোচ্চ ৪০ শব্দ লিখুন' : '');
   };
   box.oninput = check; check();
+  if (rec._row) {
+    f.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-danger full">নোটিশ মুছে ফেলুন</button>');
+    const del = f.lastElementChild;
+    del.onclick = () => {
+      // প্রথম চাপে সতর্কতা, দ্বিতীয় চাপে মুছবে
+      if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'নিশ্চিত? আবার চাপ দিন'; return; }
+      send(f, 'deleteNotice', { sheet: 'Notices', row: rec._row, data: { Title: rec.Title } });
+    };
+  }
   f.onsubmit = e => { e.preventDefault(); send(f, 'save', { sheet: 'Notices', row: rec._row, data: Object.fromEntries(new FormData(f)) }); };
   return f;
 }
@@ -115,7 +124,7 @@ function batchForm(rec = {}) {
 
 async function send(el, action, body) {
   const b = el.querySelector('button'); b.disabled = true;
-  try { await call(action, body); await load(); toast('সংরক্ষণ হয়েছে'); }
+  try { await call(action, body); await load(); toast(action === 'deleteNotice' ? 'নোটিশ মুছে ফেলা হয়েছে' : 'সংরক্ষণ হয়েছে'); }
   catch (e) { toast(e.message, true); b.disabled = false; }
 }
 
