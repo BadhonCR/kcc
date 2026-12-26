@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
   <style>
     .hm-hero{background:var(--board-dark);color:#fff;padding:2.5rem 1rem;border-bottom:6px solid var(--marigold)}
     .hm-in{max-width:1100px;margin:auto;display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center}
@@ -98,6 +98,7 @@
 
     <section class="section container" id="notices">
       <h2>নোটিশ বোর্ড</h2>
+      <div class="chips" id="noticeTabs"></div>
       <div class="grid" id="noticeList"><div class="loader"></div></div>
     </section>
 
@@ -154,20 +155,37 @@
       }
     }
 
-    async function loadNotices() {
+    let notices = [], noticeType = 'সব';
+    function paintNotices() {
       const box = document.getElementById('noticeList');
+      const shown = notices.filter(n => noticeType === 'সব' || (n.Category || 'অন্যান্য') === noticeType);
+      document.getElementById('noticeTabs').replaceChildren(...['সব', 'ভর্তি', 'ছুটি', 'পরীক্ষা', 'অন্যান্য'].map(t => {
+        const btn = make('button', t, 'chip');
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', t === noticeType);
+        btn.onclick = () => { noticeType = t; paintNotices(); };
+        return btn;
+      }));
+      if (!shown.length) return box.replaceChildren(make('p', 'এখন কোনো নোটিশ নেই', 'empty'));
+      box.replaceChildren(...shown.map(n => {
+        const card = make('article', '', 'card notice');
+        const date = new Date(String(n.Date).slice(0, 10));
+        const when = isNaN(date) ? '' : date.toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const link = /^https:\/\/([\w-]+\.)?(facebook\.com|fb\.watch|fb\.me)\//i.test(n.Details) ? n.Details : '';
+        card.append(make('span', (n.Category || 'অন্যান্য') + ' নোটিশ', 'badge'), make('small', when), make('h3', n.Title), make('p', n.Summary || (link ? '' : n.Details)));
+        if (link) card.append(Object.assign(make('a', 'বিস্তারিত দেখুন', 'btn'), { href: link, target: '_blank', rel: 'noopener' }));
+        return card;
+      }));
+    }
+
+    async function loadNotices() {
       try {
         await apiCached('notices', list => {
-        if (!list.length) return box.replaceChildren(make('p', 'এখন কোনো নোটিশ নেই', 'empty'));
-        list.sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
-        box.replaceChildren(...list.map(n => {
-          const card = make('article', '', 'card');
-          card.append(make('span', String(n.Date).slice(0, 10), 'badge'), make('h3', n.Title), make('p', n.Details));
-          return card;
-        }));
+          notices = list.sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
+          paintNotices();
         });
       } catch {
-        box.replaceChildren(make('p', 'নোটিশ লোড করা যায়নি। পেজটি আবার লোড করুন।', 'empty'));
+        document.getElementById('noticeList').replaceChildren(make('p', 'নোটিশ লোড করা যায়নি। পেজটি আবার লোড করুন।', 'empty'));
       }
     }
 
