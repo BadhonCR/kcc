@@ -16,13 +16,39 @@ const cols = (list, keys, heads) => table(heads, list.map(x => keys.map(k => esc
 // ফিল্ড: [কী, লেবেল, ধরন বা অপশন]
 const FIELDS = {
   Students: [['Name', 'নাম'], ['Class', 'শ্রেণি', 'number'], ['Batch_Name', 'ব্যাচ'], ['School_Name', 'স্কুল'], ['Guardian_Phone', 'অভিভাবকের মোবাইল', 'tel'], ['Admission_Date', 'ভর্তির তারিখ', 'date'], ['Monthly_Fee', 'মাসিক বেতন', 'number'], ['Status', 'অবস্থা', ['Active', 'Inactive']]],
-  Notices: [['Title', 'শিরোনাম'], ['Date', 'তারিখ', 'date'], ['Details', 'বিস্তারিত'], ['Visible', 'প্রকাশিত', ['Yes', 'No']]],
+  Notices: [['Date', 'তারিখ', 'date'], ['Category', 'ক্যাটাগরি'], ['Title', 'শিরোনাম'], ['Visible', 'প্রকাশিত']],
   Fees: [['Receipt_No', 'রশিদ নং'], ['Payment_Date', 'তারিখ', 'date'], ['Student_ID', 'শিক্ষার্থী আইডি'], ['Name', 'নাম'], ['Month', 'মাস', MONTHS], ['Fee_Type', 'ধরন', ['মাসিক বেতন', 'ভর্তি ফি', 'পরীক্ষা ফি']], ['Amount', 'টাকা', 'number'], ['Note', 'মন্তব্য']],
   Expenses: [['Date', 'তারিখ', 'date'], ['Category', 'খাত', ['শিক্ষক বেতন', 'ভাড়া', 'বিল', 'অন্যান্য']], ['Teacher_ID', 'শিক্ষক আইডি (বেতন হলে)'], ['Month', 'মাস', MONTHS], ['Description', 'বিবরণ'], ['Amount', 'টাকা', 'number']]
 };
 const OPTIONAL = ['Note', 'Teacher_ID', 'School_Name', 'Teacher_Name', 'Description'];
 
+function noticeEditor(rec) {
+  const words = t => t.trim().split(/\s+/).filter(Boolean);
+  const old = String(rec.Details || ''), isLink = /^https:\/\//i.test(old);
+  const pick = (list, val) => list.map(([v, t]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${t}</option>`).join('');
+  const f = document.createElement('form');
+  f.className = 'card form';
+  f.innerHTML = `<h2 class="full">${rec._row ? 'নোটিশ সংশোধন' : 'নতুন নোটিশ'}</h2>
+    <label class="field">ক্যাটাগরি<select name="Category" required><option value="">বাছাই করুন</option>${pick(['ভর্তি', 'ছুটি', 'পরীক্ষা', 'অন্যান্য'].map(c => [c, c + ' নোটিশ']), rec.Category)}</select></label>
+    <label class="field">তারিখ<input name="Date" type="date" required value="${esc(String(rec.Date || today()).slice(0, 10))}"></label>
+    <label class="field full">শিরোনাম<input name="Title" required maxlength="120" value="${esc(rec.Title || '')}"></label>
+    <label class="field full">সংক্ষিপ্ত নোটিশ<textarea name="Summary" rows="4" required>${esc(rec.Summary || (isLink ? '' : words(old).slice(0, 40).join(' ')))}</textarea><small></small></label>
+    <label class="field full">বিস্তারিত (ফেসবুক পোস্টের লিংক, না থাকলে খালি রাখুন)<input name="Details" type="url" inputmode="url" placeholder="https://www.facebook.com/..." value="${esc(isLink ? old : '')}"></label>
+    <label class="field">প্রকাশিত<select name="Visible">${pick([['Yes', 'হ্যাঁ'], ['No', 'না']], rec.Visible || 'Yes')}</select></label>
+    <button class="btn full">সংরক্ষণ করুন</button>`;
+  const box = f.elements.Summary, count = f.querySelector('small');
+  const check = () => {
+    const n = words(box.value).length;
+    count.textContent = `${bn(n)}/৪০ শব্দ`;
+    box.setCustomValidity(n > 40 ? 'সর্বোচ্চ ৪০ শব্দ লিখুন' : '');
+  };
+  box.oninput = check; check();
+  f.onsubmit = e => { e.preventDefault(); send(f, 'save', { sheet: 'Notices', row: rec._row, data: Object.fromEntries(new FormData(f)) }); };
+  return f;
+}
+
 function editor(sheet, rec = {}, approve) {
+  if (sheet === 'Notices') return noticeEditor(rec);
   const inputs = FIELDS[sheet].map(([k, label, type]) => {
     const val = rec[k] ?? (type === 'date' ? today() : '');
     const need = OPTIONAL.includes(k) && !(k === 'Teacher_ID' && sheet === 'Teachers') ? '' : 'required';
