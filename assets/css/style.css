@@ -281,3 +281,13 @@ input[readonly] { background: var(--paper); color: var(--muted); }
 .exam-card summary b { margin-right: .5rem; }
 .exam-card small { display: block; color: var(--muted); }
 @media print { .marksheet { break-after: page; } }
+
+/* নোটিশ */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.chip { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--board); border-color: var(--board); color: #fff; }
+.notice { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; overflow-wrap: anywhere; }
+.notice h3, .notice p { margin: 0; }
+.notice .btn { align-self: stretch; text-align: center; margin-top: auto; }
+.field textarea { font: inherit; font-size: 1rem; width: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius); resize: vertical; }
+.form .full { grid-column: 1 / -1; }
