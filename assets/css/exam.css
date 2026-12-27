@@ -30,3 +30,33 @@ body[data-page="exam"] #view > h1 { padding: 1rem 1.25rem; border-radius: var(--
   #printArea .ms:last-child { break-after: auto; }
   #printArea .ms th, #printArea .ms td { font-size: 11pt; padding: .3rem; }
 }
+
+/* নম্বর এন্ট্রি (মোবাইল আগে) */
+.entry { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.entry .row { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--board); border-radius: 8px; }
+.entry .row[hidden] { display: none; }
+.entry span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.entry small { display: block; color: var(--muted); }
+.entry input[type="number"] { box-sizing: border-box; width: 5.5rem; flex: none; min-height: 48px; font: inherit; font-size: 1.15rem; text-align: center; border: 2px solid var(--line); border-radius: 8px; }
+.entry input[type="number"]:focus { border-color: var(--board); outline: 3px solid var(--marigold); }
+.entry em { width: 2rem; font-style: normal; font-weight: 700; text-align: center; color: var(--board); }
+.entry em.bad { color: var(--margin); }
+.entry-search { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 .75rem; font: inherit; font-size: 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+
+.entry .row { gap: .4rem; }
+.entry input:disabled { background: #eee; }
+.entry .row label { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; font-size: .7rem; cursor: pointer; }
+.entry input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--margin); }
+.ms-bar { flex-wrap: wrap; justify-content: flex-start; }
+.ms-bar span { margin-right: auto; }
+.ms.ms-tab { max-width: 277mm; padding: .75rem; }
+.ms-tab h2, .ms-tab h3 { text-align: center; }
+.ms-scroll { overflow-x: auto; margin-block: .75rem; }
+.ms-tab td, .ms-tab th { font-size: .85rem; }
+@media print {
+  @page tabulation { size: A4 landscape; margin: 10mm; }
+  #printArea .ms.ms-tab { page: tabulation; max-width: none; border: 0; break-inside: auto; }
+  #printArea .ms-scroll { overflow: visible; }
+  #printArea .ms.ms-tab th, #printArea .ms.ms-tab td { font-size: 9pt; padding: .2rem; }
+  #printArea .ms-tab tr { break-inside: avoid; }
+}
