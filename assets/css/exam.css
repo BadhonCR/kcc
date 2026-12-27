@@ -1,0 +1,32 @@
+body[data-page="exam"] #view > h1 { padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--board); color: #fff; border-bottom: 4px solid var(--marigold); font-size: 1.4rem; }
+.ms-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-weight: 600; }
+.ms-warn { padding: .75rem; border-left: 4px solid var(--marigold); background: #fff6dc; }
+.ms-preview { display: grid; gap: 1rem; }
+.ms { position: relative; box-sizing: border-box; width: 100%; max-width: 190mm; margin-inline: auto; padding: 1.25rem; background: #fff; color: var(--ink); border: 4px double var(--board); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.ms header { position: static; display: flex; align-items: center; justify-content: center; gap: .75rem; padding: 0 0 .6rem; background: none; border-bottom: 2px solid var(--marigold); box-shadow: none; text-align: center; }
+.ms header img { width: 64px; height: 64px; object-fit: contain; }
+.ms h2, .ms h3, .ms p { margin: 0; }
+.ms h2 { color: var(--board); font-size: 1.4rem; }
+.ms h3, .ms-exam { text-align: center; }
+.ms h3 { margin-top: .75rem; font-size: 1.05rem; }
+.ms dl { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; margin: 1rem 0; }
+.ms dl div { display: flex; gap: .4rem; border-bottom: 1px dotted var(--line); }
+.ms dt { color: var(--muted); } .ms dt::after { content: ":"; } .ms dd { margin: 0; font-weight: 600; }
+.ms table { width: 100%; border-collapse: collapse; }
+.ms th, .ms td { border: 1px solid #9aa; padding: .35rem; text-align: center; }
+.ms th { background: var(--board); color: #fff; }
+.ms td:first-child, .ms th:first-child { text-align: left; }
+.ms-sum { display: flex; flex-wrap: wrap; margin-block: 1rem .5rem; border: 1px solid var(--board); }
+.ms-sum div { flex: 1; min-width: 5.5rem; padding: .4rem; text-align: center; }
+.ms-sum b { display: block; font-size: 1.15rem; }
+.ms-fail { color: var(--margin); }
+.ms-scale { font-size: .75rem; color: var(--muted); }
+.ms footer { display: flex; justify-content: space-between; gap: 1rem; margin: 3.5rem 0 0; padding: 0; background: none; color: inherit; }
+.ms footer span { min-width: 6rem; border-top: 1px solid var(--ink); text-align: center; font-size: .85rem; }
+.ms-draft { position: absolute; top: .5rem; right: .75rem; color: var(--margin); font-weight: 700; border: 2px solid; padding: 0 .5rem; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  #printArea .ms { break-after: page; break-inside: avoid; font-size: 11pt; }
+  #printArea .ms:last-child { break-after: auto; }
+  #printArea .ms th, #printArea .ms td { font-size: 11pt; padding: .3rem; }
+}
